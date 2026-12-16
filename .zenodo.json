@@ -1,0 +1,37 @@
+{
+  "title": "CodecCert: Proof-Carrying Composable Quantization Codec Compiler",
+  "version": "1.0.0",
+  "publication_date": "2026-12-16",
+  "upload_type": "software",
+  "description": "Proof-Carrying Composable Quantization Codec Compiler unifying incumbent GGML scalar formats (Q4_0, Q4_K_M, Q8_0) and Constellation geometric/lattice formats (EZ_LATTICE_E8, SPHERELUT_K4, FIBER_SAFEKV_CONE) across all 36 fused weight-activation pairs, certified in Pure-Init Lean 4.37.0, Z3, native AVX-512F/VNNI, and static KernelGuard WF1-WF5 sm_89 CUDA schedules. Independent research by Jordan D. Endres; not affiliated with or endorsed by Google LLC or Google DeepMind.",
+  "creators": [
+    {
+      "name": "Endres, Jordan D.",
+      "orcid": "0009-0007-1081-324X"
+    }
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/inSeas0n/codeccert-frontier",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://jordanendres.com",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    }
+  ],
+  "keywords": [
+    "quantization",
+    "formal verification",
+    "Lean 4",
+    "Z3",
+    "AVX-512",
+    "VNNI",
+    "CUDA",
+    "lattice quantization"
+  ]
+}

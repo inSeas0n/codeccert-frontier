@@ -1,0 +1,87 @@
+{
+  "z3_version": "5.5.0",
+  "total_checks": 10,
+  "passed_checks": 10,
+  "checks": [
+    {
+      "name": "q4_0_nibble_bijection",
+      "logic": "QF_BV",
+      "anti_vacuity": "sat",
+      "negation_proof": "unsat",
+      "mutant_caught": true,
+      "passed": true
+    },
+    {
+      "name": "q4_k_m_6bit_superblock_unpack",
+      "logic": "QF_BV",
+      "anti_vacuity": "sat",
+      "negation_proof": "unsat",
+      "mutant_caught": true,
+      "passed": true
+    },
+    {
+      "name": "q8_0_int8_twos_complement",
+      "logic": "QF_BV",
+      "anti_vacuity": "sat",
+      "negation_proof": "unsat",
+      "mutant_caught": null,
+      "passed": true
+    },
+    {
+      "name": "vnni_overflow_bounds",
+      "logic": "QF_BV",
+      "anti_vacuity": "sat",
+      "negation_proof": "unsat",
+      "mutant_caught": true,
+      "passed": true
+    },
+    {
+      "name": "ez_lattice_e8_32bit_bijection",
+      "logic": "QF_BV",
+      "anti_vacuity": "sat",
+      "negation_proof": "unsat",
+      "mutant_caught": true,
+      "passed": true
+    },
+    {
+      "name": "ez_lattice_e8_metric_folding_nra",
+      "logic": "QF_NRA",
+      "anti_vacuity": "sat",
+      "negation_proof": "unsat",
+      "mutant_caught": null,
+      "passed": true
+    },
+    {
+      "name": "spherelut_k4_sign_fold_and_dot",
+      "logic": "QF_BV",
+      "anti_vacuity": "sat",
+      "negation_proof": "unsat",
+      "mutant_caught": true,
+      "passed": true
+    },
+    {
+      "name": "fiber_safekv_zero_bleed_nra",
+      "logic": "QF_NRA",
+      "anti_vacuity": "sat",
+      "negation_proof": "unsat",
+      "mutant_caught": true,
+      "passed": true
+    },
+    {
+      "name": "q4_k_m_affine_fusion_nra",
+      "logic": "QF_NRA",
+      "anti_vacuity": "sat",
+      "negation_proof": "unsat",
+      "mutant_caught": null,
+      "passed": true
+    },
+    {
+      "name": "outward_envelope_triangle_nra",
+      "logic": "QF_NRA",
+      "anti_vacuity": "sat",
+      "negation_proof": "unsat",
+      "mutant_caught": null,
+      "passed": true
+    }
+  ]
+}

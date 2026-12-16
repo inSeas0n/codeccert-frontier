@@ -1,0 +1,53 @@
+{
+  "schema_version": "codeccert-cuda-static-v1.0.0",
+  "phase1_gpu_launches": 0,
+  "target_arch": "sm_89",
+  "zero_header_verified": true,
+  "cuda_source": "artifacts/emitted/codeccert_sm89_kernels.cu",
+  "kernelguard_certificates": [
+    {
+      "schedule_name": "codeccert_vnni_tile_sm89",
+      "wf1_no_divergent_barrier": true,
+      "wf2_raw_protected": true,
+      "wf3_war_protected": true,
+      "wf4_bounded_smem": true,
+      "wf5_valid_warp_mask": true,
+      "passed": true,
+      "reason": "OK (DRF certified WF1-WF5)",
+      "lean_cert_theorem": "CodecCert.KernelGuard.cert_vnni_tile_sm89"
+    },
+    {
+      "schedule_name": "codeccert_lut_k4_sm89",
+      "wf1_no_divergent_barrier": true,
+      "wf2_raw_protected": true,
+      "wf3_war_protected": true,
+      "wf4_bounded_smem": true,
+      "wf5_valid_warp_mask": true,
+      "passed": true,
+      "reason": "OK (DRF certified WF1-WF5)",
+      "lean_cert_theorem": "CodecCert.KernelGuard.cert_lut_k4_sm89"
+    },
+    {
+      "schedule_name": "codeccert_e8_metric_sm89",
+      "wf1_no_divergent_barrier": true,
+      "wf2_raw_protected": true,
+      "wf3_war_protected": true,
+      "wf4_bounded_smem": true,
+      "wf5_valid_warp_mask": true,
+      "passed": true,
+      "reason": "OK (DRF certified WF1-WF5)",
+      "lean_cert_theorem": "CodecCert.KernelGuard.cert_e8_metric_sm89"
+    },
+    {
+      "schedule_name": "codeccert_fiber_safekv_sm89",
+      "wf1_no_divergent_barrier": true,
+      "wf2_raw_protected": true,
+      "wf3_war_protected": true,
+      "wf4_bounded_smem": true,
+      "wf5_valid_warp_mask": true,
+      "passed": true,
+      "reason": "OK (DRF certified WF1-WF5)",
+      "lean_cert_theorem": "CodecCert.KernelGuard.cert_fiber_safekv_sm89"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+name = "CodecCert"
+version = "1.0.0"
+defaultTargets = [
+  "CodecAlgebra",
+  "IncumbentCodecs",
+  "GeometricCodecs",
+  "FusedMatMulSoundness",
+  "KernelScheduleCert",
+  "VerifyAxioms",
+]
+
+[leanOptions]
+warningAsError = true
+warn.sorry = true
+linter.unusedSimpArgs = true
+linter.unusedVariables = true
+
+[[lean_lib]]
+name = "CodecAlgebra"
+
+[[lean_lib]]
+name = "IncumbentCodecs"
+
+[[lean_lib]]
+name = "GeometricCodecs"
+
+[[lean_lib]]
+name = "FusedMatMulSoundness"
+
+[[lean_lib]]
+name = "KernelScheduleCert"
+
+[[lean_lib]]
+name = "VerifyAxioms"

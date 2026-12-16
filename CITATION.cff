@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use CodecCert in research or software, please cite this work."
+title: "CodecCert: Proof-Carrying Composable Quantization Codec Compiler"
+version: "1.0.0"
+date-released: "2026-12-16"
+type: software
+authors:
+  - family-names: Endres
+    given-names: "Jordan D."
+    email: jdendres93@gmail.com
+    orcid: "https://orcid.org/0009-0007-1081-324X"
+repository-code: "https://github.com/inSeas0n/codeccert-frontier"
+url: "https://jordanendres.com"
+license:
+  - MIT
+  - CC0-1.0
+keywords:
+  - quantization
+  - formal-verification
+  - lean4
+  - z3
+  - avx-512
+  - cuda
+  - lattice-quantization
+  - compiler
+abstract: >-
+  Proof-carrying composable quantization codec compiler unifying incumbent GGML
+  scalar block formats (Q4_0, Q4_K_M, Q8_0) and Constellation geometric/lattice
+  formats (EZ_LATTICE_E8, SPHERELUT_K4, FIBER_SAFEKV_CONE) across all 36 fused
+  weight-activation pairs, certified in Pure-Init Lean 4.37.0, Z3, native
+  AVX-512F/VNNI, and static KernelGuard WF1-WF5 CUDA sm_89 schedules.

@@ -1,0 +1,41 @@
+{
+  "@context": "https://w3id.org/codemeta/3.0",
+  "@type": "SoftwareSourceCode",
+  "name": "CodecCert",
+  "version": "1.0.0",
+  "datePublished": "2026-12-16",
+  "dateModified": "2026-12-16",
+  "description": "Proof-Carrying Composable Quantization Codec Compiler unifying GGML scalar block formats and geometric/lattice codecs across 36 fused pairs with Pure-Init Lean 4.37.0 proofs, Z3 symbolic cross-checks, native AVX-512F/VNNI DLL kernels, and static KernelGuard WF1-WF5 sm_89 CUDA schedules.",
+  "codeRepository": "https://github.com/inSeas0n/codeccert-frontier",
+  "url": "https://jordanendres.com",
+  "license": [
+    "https://spdx.org/licenses/MIT",
+    "https://spdx.org/licenses/CC0-1.0"
+  ],
+  "programmingLanguage": [
+    "Lean 4",
+    "Python",
+    "C",
+    "C++",
+    "CUDA"
+  ],
+  "author": [
+    {
+      "@type": "Person",
+      "@id": "https://orcid.org/0009-0007-1081-324X",
+      "givenName": "Jordan D.",
+      "familyName": "Endres",
+      "email": "jdendres93@gmail.com"
+    }
+  ],
+  "keywords": [
+    "quantization",
+    "formal verification",
+    "Lean 4",
+    "Z3",
+    "AVX-512",
+    "VNNI",
+    "CUDA",
+    "lattice quantization"
+  ]
+}
