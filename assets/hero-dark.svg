@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 418" width="900" height="418" role="img" aria-labelledby="ccert-hero-dark-t ccert-hero-dark-d">
+  <title id="ccert-hero-dark-t">CodecCert: Quantization Compiler</title>
+  <desc id="ccert-hero-dark-d">Proof-Carrying 6-Codec Matrix (Q4_0, Q4_K_M, Q8_0, E8, K(4), SafeKV) · 36 Fused Pairs</desc>
+  <defs>
+    <linearGradient id="ccert-hero-dark-crown" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4C96FF"/>
+      <stop offset="20%" stop-color="#A8A7FF"/>
+      <stop offset="44%" stop-color="#FF62A1"/>
+      <stop offset="58%" stop-color="#FF595E"/>
+      <stop offset="76%" stop-color="#FFD22E"/>
+      <stop offset="90%" stop-color="#1CD173"/>
+      <stop offset="100%" stop-color="#79C7FF"/>
+    </linearGradient>
+    <clipPath id="ccert-hero-dark-card-clip">
+      <rect x="8" y="8" width="884" height="402" rx="20"/>
+    </clipPath>
+    <radialGradient id="ccert-hero-dark-glow" cx="50%" cy="0%" r="72%">
+      <stop offset="0%" stop-color="#4C96FF" stop-opacity="0.16"/>
+      <stop offset="65%" stop-color="#4C96FF" stop-opacity="0.02"/>
+      <stop offset="100%" stop-color="#4C96FF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ccert-hero-dark-emb-bg" cx="38%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#17243D"/>
+      <stop offset="58%" stop-color="#0D1422"/>
+      <stop offset="100%" stop-color="#070A12"/>
+    </radialGradient>
+  </defs>
+  <rect x="8" y="8" width="884" height="402" rx="20" fill="#141619" stroke="#2C313C" stroke-width="1.2"/>
+  <g clip-path="url(#ccert-hero-dark-card-clip)">
+    <rect x="8" y="8" width="884" height="402" fill="url(#ccert-hero-dark-glow)"/>
+    <rect x="8" y="8" width="884" height="4" fill="url(#ccert-hero-dark-crown)"/>
+  </g>
+  <g>
+    <circle cx="104.0" cy="112.0" r="66.0" fill="url(#ccert-hero-dark-emb-bg)" stroke="#2E4E80" stroke-width="2.5"/>
+    <rect x="62.0" y="81.9" width="83.9" height="60.2" rx="9" fill="#0B101C" stroke="#4C96FF" stroke-width="1.6"/>
+    <line x1="77.6" y1="74.9" x2="77.6" y2="83.9" stroke="#79C7FF" stroke-width="2" stroke-linecap="round"/>
+    <line x1="77.6" y1="140.1" x2="77.6" y2="149.1" stroke="#6FE8B0" stroke-width="2" stroke-linecap="round"/>
+    <line x1="90.8" y1="74.9" x2="90.8" y2="83.9" stroke="#79C7FF" stroke-width="2" stroke-linecap="round"/>
+    <line x1="90.8" y1="140.1" x2="90.8" y2="149.1" stroke="#6FE8B0" stroke-width="2" stroke-linecap="round"/>
+    <line x1="104.0" y1="74.9" x2="104.0" y2="83.9" stroke="#79C7FF" stroke-width="2" stroke-linecap="round"/>
+    <line x1="104.0" y1="140.1" x2="104.0" y2="149.1" stroke="#6FE8B0" stroke-width="2" stroke-linecap="round"/>
+    <line x1="117.2" y1="74.9" x2="117.2" y2="83.9" stroke="#79C7FF" stroke-width="2" stroke-linecap="round"/>
+    <line x1="117.2" y1="140.1" x2="117.2" y2="149.1" stroke="#6FE8B0" stroke-width="2" stroke-linecap="round"/>
+    <line x1="130.4" y1="74.9" x2="130.4" y2="83.9" stroke="#79C7FF" stroke-width="2" stroke-linecap="round"/>
+    <line x1="130.4" y1="140.1" x2="130.4" y2="149.1" stroke="#6FE8B0" stroke-width="2" stroke-linecap="round"/>
+    <rect x="69.0" y="88.9" width="8.3" height="8.5" rx="3.5" fill="#4C96FF" opacity="0.92"/>
+    <rect x="81.4" y="88.9" width="8.3" height="8.5" rx="3.5" fill="#4C96FF" opacity="0.92"/>
+    <rect x="93.7" y="88.9" width="8.3" height="8.5" rx="3.5" fill="#1F293B" opacity="0.55"/>
+    <rect x="106.0" y="88.9" width="8.3" height="8.5" rx="3.5" fill="#1F293B" opacity="0.55"/>
+    <rect x="118.3" y="88.9" width="8.3" height="8.5" rx="3.5" fill="#8D8BFF" opacity="0.92"/>
+    <rect x="130.6" y="88.9" width="8.3" height="8.5" rx="3.5" fill="#FFD22E" opacity="0.92"/>
+    <rect x="69.0" y="101.5" width="8.3" height="8.5" rx="3.5" fill="#4C96FF" opacity="0.92"/>
+    <rect x="81.4" y="101.5" width="8.3" height="8.5" rx="3.5" fill="#1CD173" opacity="0.92"/>
+    <rect x="93.7" y="101.5" width="8.3" height="8.5" rx="3.5" fill="#1CD173" opacity="0.92"/>
+    <rect x="106.0" y="101.5" width="8.3" height="8.5" rx="3.5" fill="#1F293B" opacity="0.55"/>
+    <rect x="118.3" y="101.5" width="8.3" height="8.5" rx="3.5" fill="#1F293B" opacity="0.55"/>
+    <rect x="130.6" y="101.5" width="8.3" height="8.5" rx="3.5" fill="#1F293B" opacity="0.55"/>
+    <rect x="69.0" y="114.0" width="8.3" height="8.5" rx="3.5" fill="#1F293B" opacity="0.55"/>
+    <rect x="81.4" y="114.0" width="8.3" height="8.5" rx="3.5" fill="#1F293B" opacity="0.55"/>
+    <rect x="93.7" y="114.0" width="8.3" height="8.5" rx="3.5" fill="#1CD173" opacity="0.92"/>
+    <rect x="106.0" y="114.0" width="8.3" height="8.5" rx="3.5" fill="#FFD22E" opacity="0.92"/>
+    <rect x="118.3" y="114.0" width="8.3" height="8.5" rx="3.5" fill="#FFD22E" opacity="0.92"/>
+    <rect x="130.6" y="114.0" width="8.3" height="8.5" rx="3.5" fill="#1F293B" opacity="0.55"/>
+    <rect x="69.0" y="126.5" width="8.3" height="8.5" rx="3.5" fill="#1F293B" opacity="0.55"/>
+    <rect x="81.4" y="126.5" width="8.3" height="8.5" rx="3.5" fill="#1F293B" opacity="0.55"/>
+    <rect x="93.7" y="126.5" width="8.3" height="8.5" rx="3.5" fill="#1F293B" opacity="0.55"/>
+    <rect x="106.0" y="126.5" width="8.3" height="8.5" rx="3.5" fill="#8D8BFF" opacity="0.92"/>
+    <rect x="118.3" y="126.5" width="8.3" height="8.5" rx="3.5" fill="#1F293B" opacity="0.55"/>
+    <rect x="130.6" y="126.5" width="8.3" height="8.5" rx="3.5" fill="#FF595E" opacity="0.92"/>
+  </g>
+  <g transform="translate(208.0,50.0)">
+    <path d="M 0 -8.0 A 8.0 8.0 0 0 1 8.0 0" fill="none" stroke="#4285F4" stroke-width="3.4"/>
+    <path d="M 8.0 0 A 8.0 8.0 0 0 1 0 8.0" fill="none" stroke="#EA4335" stroke-width="3.4"/>
+    <path d="M 0 8.0 A 8.0 8.0 0 0 1 -8.0 0" fill="none" stroke="#FBBC04" stroke-width="3.4"/>
+    <path d="M -8.0 0 A 8.0 8.0 0 0 1 0 -8.0" fill="none" stroke="#34A853" stroke-width="3.4"/>
+    <circle cx="0" cy="0" r="3.7" fill="#141619"/>
+  </g>
+  <text x="226" y="55.5" font-family="'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.6" font-weight="700" letter-spacing="0.35" fill="#8EBCFF">PURE-INIT LEAN 4.37.0 + Z3 + AVX-512F · v1.0.0 · 0 B GPU</text>
+  <text x="198" y="106" font-family="'Google Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="33.5" font-weight="800" letter-spacing="-0.6" fill="#F0F2F5">CodecCert: Quantization Compiler</text>
+  <text x="198" y="137" font-family="'Google Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="16.0" font-weight="500" fill="#C7CDD6">Proof-Carrying 6-Codec Matrix (Q4_0, Q4_K_M, Q8_0, E8, K(4), SafeKV)</text>
+  <text x="198" y="170" font-family="'Google Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="16.0" font-weight="500" fill="#C7CDD6">36 Fused Pairs</text>
+  <g transform="translate(32.0,206.0)">
+    <rect x="0" y="0" width="410" height="84" rx="14" fill="#1A1C20" stroke="#424087" stroke-width="1.2"/>
+    <rect x="14" y="16" width="5" height="52" rx="2.5" fill="#8D8BFF"/>
+    <text x="32" y="40" font-family="'Google Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="24.0" font-weight="800" fill="#F0F2F5">78 Lean + 8 Neg</text>
+    <text x="32" y="66" font-family="'Google Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="14.4" font-weight="600" fill="#BCB9FF">Pure-Init 4.37 · 0 sorry · 0 choice</text>
+  </g>
+  <g transform="translate(458.0,206.0)">
+    <rect x="0" y="0" width="410" height="84" rx="14" fill="#1A1C20" stroke="#245E46" stroke-width="1.2"/>
+    <rect x="14" y="16" width="5" height="52" rx="2.5" fill="#1CD173"/>
+    <text x="32" y="40" font-family="'Google Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="24.0" font-weight="800" fill="#F0F2F5">72/72 Pair Parity</text>
+    <text x="32" y="66" font-family="'Google Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="15.2" font-weight="600" fill="#6FE8B0">10/10 Z3 · 12/12 round-trips</text>
+  </g>
+  <g transform="translate(32.0,304.0)">
+    <rect x="0" y="0" width="410" height="84" rx="14" fill="#1A1C20" stroke="#2E4E80" stroke-width="1.2"/>
+    <rect x="14" y="16" width="5" height="52" rx="2.5" fill="#4C96FF"/>
+    <text x="32" y="40" font-family="'Google Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="24.0" font-weight="800" fill="#F0F2F5">15.68× LLM GEMV</text>
+    <text x="32" y="66" font-family="'Google Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="15.2" font-weight="600" fill="#8EBCFF">3.13× med (12.28× peak) 36 pairs</text>
+  </g>
+  <g transform="translate(458.0,304.0)">
+    <rect x="0" y="0" width="410" height="84" rx="14" fill="#1A1C20" stroke="#6B561B" stroke-width="1.2"/>
+    <rect x="14" y="16" width="5" height="52" rx="2.5" fill="#FFD22E"/>
+    <text x="32" y="40" font-family="'Google Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="24.0" font-weight="800" fill="#F0F2F5">12/12 Red-Team</text>
+    <text x="32" y="66" font-family="'Google Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="15.2" font-weight="600" fill="#FFE074">Fail-closed · 0.0-ULP C++20</text>
+  </g>
+</svg>

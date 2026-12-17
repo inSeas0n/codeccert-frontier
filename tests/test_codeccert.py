@@ -189,9 +189,11 @@ def test_z3_symbolic_suite() -> None:
 def test_lean_negative_controls_fail_on_elaboration() -> None:
     lake = shutil.which("lake")
     if lake is None:
-        elan_lake = Path.home() / ".elan" / "bin" / "lake.exe"
-        if elan_lake.exists():
-            lake = str(elan_lake)
+        for cand in ("lake.exe", "lake"):
+            elan_lake = Path.home() / ".elan" / "bin" / cand
+            if elan_lake.exists():
+                lake = str(elan_lake)
+                break
     assert lake is not None, "lake executable not found on PATH or ~/.elan/bin"
 
     neg_files = sorted((REPO_ROOT / "lean" / "neg").glob("neg_*.lean"))

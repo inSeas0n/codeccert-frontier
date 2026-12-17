@@ -1,3 +1,15 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
+    <img alt="codeccert-frontier — Verified Results Overview" src="assets/hero-light.svg" width="100%">
+  </picture>
+</p>
+
+<!-- fleet:constellation:start -->
+> **[@inSeas0n Research Constellation](https://github.com/inSeas0n)** · [Pillar II · Silicon & ML](https://jordanendres.com/systems) · `Neural & Tensor Compilers` · Related: [`SphereLUT`](https://github.com/inSeas0n/SphereLUT) · [`ez-lattice`](https://github.com/inSeas0n/ez-lattice) · [`grassmann-lora`](https://github.com/inSeas0n/grassmann-lora) · [`einsumcert-frontier`](https://github.com/inSeas0n/einsumcert-frontier) · [Agent Index](llms.txt) · [Full Catalog](https://github.com/inSeas0n/inSeas0n/blob/main/docs/CATALOG.md)
+<!-- fleet:constellation:end -->
+
 # CodecCert (`v1.0.0`)
 
 **Proof-Carrying Composable Quantization Codec Compiler** — unifying incumbent GGML scalar block formats (`Q4_0`, `Q4_K_M`, `Q8_0`) and Constellation geometric/lattice formats (`EZ_LATTICE_E8`, `SPHERELUT_K4`, `FIBER_SAFEKV_CONE`) across all **`6 × 6 = 36`** weight-activation pairs under Pure-`Init` Lean `4.37.0`, Z3 (`QF_BV` + `QF_NRA`), native zero-FMA AVX-512F/VNNI, and static `KernelGuard` `WF1`–`WF5` CUDA `sm_89` certificates.

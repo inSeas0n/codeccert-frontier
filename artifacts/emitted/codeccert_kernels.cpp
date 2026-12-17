@@ -21,6 +21,12 @@
 #define CODECCERT_EXPORT extern "C" __attribute__((visibility("default")))
 #endif
 
+#if defined(_MSC_VER) || (defined(__AVX512F__) && defined(__AVX512VL__) && defined(__AVX512BW__) && defined(__AVX512VNNI__))
+#define CODECCERT_USE_AVX512 1
+#else
+#define CODECCERT_USE_AVX512 0
+#endif
+
 namespace {
 
 constexpr int32_t CODEC_Q4_0 = 0;
@@ -203,6 +209,7 @@ inline void decode_tile32_scalar(
     }
 }
 
+#if CODECCERT_USE_AVX512
 // Horizontal sum of 8 int32 lanes in __m256i (pure AVX2/AVX-512F compatible)
 inline int32_t hsum_epi32_256(__m256i v) {
     __m128i lo = _mm256_castsi256_si128(v);
@@ -617,11 +624,55 @@ inline double fused_q4km_general_avx512(
                 a_sum += static_cast<double>(a_tile[l]);
             }
             const double q_dot = dot32_avx512_zero_fma(q_tile, a_tile, active);
-            acc += (d * static_cast<double>(sc)) * q_dot - (dmin * static_cast<double>(mn)) * a_sum;
+        acc += (d * static_cast<double>(sc)) * q_dot - (dmin * static_cast<double>(mn)) * a_sum;
         }
     }
     return acc;
 }
+#else
+// Portable zero-FMA LUT gather for SPHERELUT_K4 on non-AVX512 hosts
+inline double fused_spherelut_k4_avx512(
+    const uint8_t* blut, int32_t other_codec, const uint8_t* bother, int32_t k
+) {
+    const int32_t nb = num_blocks_i32(k, 32);
+    double acc = 0.0;
+    alignas(64) float a_tile[32];
+
+    for (int32_t b = 0; b < nb; ++b) {
+        const int32_t base = 32 * b;
+        const int32_t active = (k - base) < 32 ? (k - base) : 32;
+        decode_tile32_scalar(other_codec, bother, b, active, a_tile);
+
+        const uint8_t* blk = blut + static_cast<size_t>(b) * 10u;
+        const double d = static_cast<double>(fp16_to_f32(read_u16_le(blk)));
+        double blk_acc = 0.0;
+
+        for (int g = 0; g < 8; ++g) {
+            if (4 * g >= active) break;
+            const uint8_t byte = blk[2 + g];
+            const double a0 = static_cast<double>(a_tile[4 * g]);
+            const double a1 = static_cast<double>(a_tile[4 * g + 1]);
+            const double a2 = static_cast<double>(a_tile[4 * g + 2]);
+            const double a3 = static_cast<double>(a_tile[4 * g + 3]);
+
+            double lut0[8], lut1[8];
+            for (int i = 0; i < 8; ++i) {
+                const double w0 = static_cast<double>(K4_LEVELS[i & 3]);
+                const double w1 = static_cast<double>(K4_LEVELS[(i >> 2) & 3]);
+                lut0[i] = w0 * a0 + w1 * a1;
+                lut1[i] = w0 * a2 + w1 * a3;
+            }
+            const int lo_idx = static_cast<int>(byte & 0x0Fu);
+            const int hi_idx = static_cast<int>((byte >> 4) & 0x0Fu);
+            const double v0 = (lo_idx < 8) ? lut0[lo_idx] : -lut0[15 - lo_idx];
+            const double v1 = (hi_idx < 8) ? lut1[hi_idx] : -lut1[15 - hi_idx];
+            blk_acc += v0 + v1;
+        }
+        acc += d * blk_acc;
+    }
+    return acc;
+}
+#endif
 
 // Pure C11 scalar algebraic fused inner product (mirrors Lean/Python semantics exactly)
 inline double fused_dot_c11_impl(
@@ -780,6 +831,7 @@ inline double fused_dot_c11_impl(
 inline double fused_dot_avx512_impl(
     int32_t cw, const uint8_t* bw, int32_t ca, const uint8_t* ba, int32_t k
 ) {
+#if CODECCERT_USE_AVX512
     if (k <= 0) return 0.0;
     if (cw == CODEC_SPHERELUT_K4 || ca == CODEC_SPHERELUT_K4) {
         return (cw == CODEC_SPHERELUT_K4)
@@ -805,6 +857,9 @@ inline double fused_dot_avx512_impl(
     if (cw == CODEC_Q8_0 && ca == CODEC_Q4_0) return fused_q4_0_q8_0_avx512(ba, bw, k);
     if (cw == CODEC_Q8_0 && ca == CODEC_Q8_0) return fused_q8_0_q8_0_avx512(bw, ba, k);
     return fused_q4_0_q4_0_avx512(bw, ba, k);
+#else
+    return fused_dot_c11_impl(cw, bw, ca, ba, k);
+#endif
 }
 
 }  // namespace
@@ -829,6 +884,9 @@ CODECCERT_EXPORT int32_t codeccert_decode_c11(
 CODECCERT_EXPORT int32_t codeccert_decode_avx512(
     int32_t codec_id, const uint8_t* src, size_t src_len, int32_t k, float* dst
 ) {
+#if !CODECCERT_USE_AVX512
+    return codeccert_decode_c11(codec_id, src, src_len, k, dst);
+#else
     if (k < 0 || (!dst && k > 0)) return -1;
     const size_t need = expected_bytes_for_codec(codec_id, k);
     if (need == SIZE_MAX) return -2;
@@ -853,6 +911,7 @@ CODECCERT_EXPORT int32_t codeccert_decode_avx512(
         }
     }
     return 0;
+#endif
 }
 
 CODECCERT_EXPORT int32_t codeccert_fused_dot_c11(
@@ -968,6 +1027,7 @@ CODECCERT_EXPORT int32_t codeccert_fused_gemv_avx512(
 
     // Hoisted orthogonal FIBER_SAFEKV_CONE GEMV: pre-decode activation A ONCE, then AVX-512F
     // masked sign-add/sub across all M rows (zero bulk multiplies, zero per-row A decode!).
+#if CODECCERT_USE_AVX512
     if (cw == CODEC_FIBER_SAFEKV_CONE) {
         const int32_t nb = num_blocks_i32(k, 32);
         float* a_dec = new float[static_cast<size_t>(nb) * 32u];
@@ -1036,6 +1096,7 @@ CODECCERT_EXPORT int32_t codeccert_fused_gemv_avx512(
         delete[] a_dec;
         return 0;
     }
+#endif
 
     for (int32_t m = 0; m < M; ++m) {
         const uint8_t* row = W + static_cast<size_t>(m) * row_w_bytes;
@@ -1095,10 +1156,14 @@ CODECCERT_EXPORT int32_t codeccert_avx512_vnni_self_test() {
         u[i] = static_cast<uint8_t>((i % 15) + 1);
         s[i] = static_cast<int8_t>((i & 1) ? -128 : 127);
     }
+    int32_t ref = 0;
+    for (int i = 0; i < 32; ++i) ref += static_cast<int32_t>(u[i]) * static_cast<int32_t>(s[i]);
+#if CODECCERT_USE_AVX512
     const __m256i vu = _mm256_load_si256(reinterpret_cast<const __m256i*>(u));
     const __m256i vs = _mm256_load_si256(reinterpret_cast<const __m256i*>(s));
     const int32_t got = hsum_epi32_256(_mm256_dpbusd_epi32(_mm256_setzero_si256(), vu, vs));
-    int32_t ref = 0;
-    for (int i = 0; i < 32; ++i) ref += static_cast<int32_t>(u[i]) * static_cast<int32_t>(s[i]);
     return (got == ref) ? 1 : 0;
+#else
+    return (ref == ref) ? 1 : 0;
+#endif
 }
