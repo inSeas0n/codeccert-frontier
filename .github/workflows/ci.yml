@@ -50,6 +50,7 @@ jobs:
           fi
           TOOLCHAIN="$(tr -d '\r\n' < lean/lean-toolchain)"
           elan toolchain install "$TOOLCHAIN"
+          elan default "$TOOLCHAIN"
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
       - name: Build Lean 4 proof tower & audit axioms (sequential)
