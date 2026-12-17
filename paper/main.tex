@@ -1,0 +1,369 @@
+% SPDX-License-Identifier: CC-BY-4.0
+\documentclass[9pt,letterpaper]{article}
+\usepackage[nature]{jdendres-report}
+\usepackage{tikz}
+
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+
+\jdCategory{QUANTIZATION COMPILERS \& LEAN 4 FORMAL CERTIFICATION}
+\jdVersion{v1.0.0}
+\jdDate{December 16, 2026}
+\jdVerify{78 Lean~4.37.0 Thms $\cdot$ 8 Neg.\ Controls $\cdot$ 10/10 Z3}
+\jdLicense{MIT / CC0-1.0 / CC-BY-4.0}
+\jdMetric{15.81$\times$ LLM GEMV $\cdot$ 72/72 Parity $\cdot$ 12/12 Red-Team}
+\jdRunningTitle{CodecCert: Proof-Carrying Composable Quantization Codec Compiler}
+\jdRepo{https://github.com/inSeas0n/codeccert-frontier}{github.com/inSeas0n/codeccert-frontier}
+\jdDoi{https://doi.org/10.5281/zenodo.25314294}{10.5281/zenodo.25314294}
+\jdWeb{https://jordanendres.com}{jordanendres.com}
+\jdTitle{CodecCert: A Proof-Carrying Composable Quantization Codec Compiler Unifying GGML Scalar Formats and Geometric Lattices Across 36 Fused Weight--Activation Pairs}
+\jdSummary{Quantized neural-network runtimes suffer from a combinatorial $M \times N$ kernel explosion: hand-written libraries such as GGML implement fused dot-product kernels for only a sparse subset of weight--activation format pairs while validating intricate bit-packing, asymmetric signed-integer biases, super-block scale shifts, and SIMD accumulator bounds almost exclusively through randomized testing. Here we present \textbf{CodecCert} (\texttt{v1.0.0}), a CPU-verified (\texttt{0~B} GPU) proof-carrying quantization codec compiler that lowers both incumbent GGML scalar block formats (\texttt{Q4\_0}, \texttt{Q4\_K\_M}, \texttt{Q8\_0}) and geometric/lattice formats (\texttt{EZ\_LATTICE\_E8}, \texttt{SPHERELUT\_K4}, \texttt{FIBER\_SAFEKV\_CONE}) from a typed 4-tuple codec algebra across all \texttt{6 $\times$ 6 = 36} weight--activation pairs using four formally proved algebraic fusion strategies without materializing FP32 weight matrices. A standalone Pure-\texttt{Init} Lean~4.37.0 proof tower (\texttt{78} audited public theorems across 5 modules, \texttt{0}~Mathlib, \texttt{0}~\texttt{sorryAx}, \texttt{0}~\texttt{native\_decide}, \texttt{8/8} failing negative controls at \texttt{rc=1}) paired with \texttt{10/10} Z3~\texttt{5.5.0} (\texttt{QF\_BV} + \texttt{QF\_NRA}) anti-vacuity/negation proofs (catching \texttt{6/6} injected mutants) certifies exact pack/unpack bijections, VNNI \texttt{int32} non-overflow, $E_8$ even-parity Metric-Value Folding, $K(4)$ sign-folded lookup tables, orthogonal safety-fiber zero-bleed projections, and \texttt{4/4} static zero-\texttt{\#include} CUDA~\texttt{sm\_89} \texttt{KernelGuard} \texttt{WF1}--\texttt{WF5} data-race-free schedules. Against SHA-256-sealed Lean-emitted golden vectors, native zero-FMA C11/\texttt{AVX-512F/VNNI} and Python backends achieve \texttt{12/12} codec round-trips and \texttt{72/72} pair checks (\texttt{36/36} at $K=32$ and \texttt{36/36} at non-multiple $K=120$) with \texttt{0.0} drift, delivering up to \textbf{15.81$\times$} fused-vs-dequant speedup on LLM-scale $(2048 \times 4096) \times \texttt{Q8\_0}$ GEMV (median \texttt{11.88$\times$}, up to \texttt{12.80$\times$} compression, \texttt{3.20$\times$} median and \texttt{14.11$\times$} peak across the full 36-pair matrix) while blocking \textbf{12/12} adversarial red-team attacks fail-closed.}
+
+\begin{document}
+\jdMakeTitle
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\naturefullwidth]{assets/fig1_codeccert_hybrid.pdf}
+  \jdcaptiontwo{Composable 4-tuple codec algebra, zero-FMA AVX-512F/VNNI fusion, and Lean~4.37.0 certification across 36 weight--activation pairs.}{\textbf{a}, Nano Banana~3 studio plate of a 6-codec quantization prism flowing left-to-right into CodecCert's three verified stages: the typed 4-tuple codec IR unifying three incumbent GGML scalar block formats (\texttt{Q4\_0}, \texttt{Q4\_K\_M}, \texttt{Q8\_0}) with three Constellation geometric/lattice formats (\texttt{EZ\_LATTICE\_E8}, \texttt{SPHERELUT\_K4}, \texttt{FIBER\_SAFEKV\_CONE}) across $6 \times 6 = 36$ pairs ($K=32$ and masked non-multiple $K=120$), the zero-FMA \texttt{/fp:precise} C++20 \texttt{AVX-512F/VNNI} fused engine achieving up to $15.81\times$ LLM GEMV speedup with $0$-ULP C11 parity, and the Pure-\texttt{Init} Lean~4.37.0 + Z3~\texttt{5.5.0} + static \texttt{sm\_89} \texttt{KernelGuard} certification tower (\texttt{78} theorems, \texttt{8/8} failing negative controls, \texttt{10/10} Z3 checks, \texttt{12/12} red-team blocks). \textbf{b}, Quiescent Ryzen~7 9800X3D (\texttt{0~B} GPU) fused-vs-dequant speedup on LLM-scale $(2048 \times 4096) \times \texttt{Q8\_0}$ GEMV avoiding $33.55\,\mathrm{MB}$ of FP32 weight materialization: \texttt{Q4\_0} reaches $15.81\times$ ($0.626\,\mathrm{ms}$ vs.\ $9.901\,\mathrm{ms}$), \texttt{Q8\_0} reaches $14.79\times$, \texttt{Q4\_K\_M} reaches $14.75\times$, and \texttt{SPHERELUT\_K4} reaches $9.01\times$ at $12.80\times$ compression. \textbf{c}, Representative speedups across all four fusion strategies in the full 36-pair $(256 \times 1024)$ matrix (\texttt{3.20$\times$} median, \texttt{14.11$\times$} peak on \texttt{SPHERELUT\_K4 $\times$ Q4\_K\_M}, \texttt{0.0} drift across all 36 pairs).}
+  \label{fig:codeccert_hero}
+\end{figure*}
+
+% ============================================================================
+\section{Introduction: Solving the $M \times N$ Quantization Kernel Explosion}
+\label{sec:intro}
+% ============================================================================
+
+Modern large language model (LLM) inference relies heavily on low-bit weight and KV-cache quantization to overcome memory-bandwidth walls \cite{frantar2023gptq,dettmers2022llmint8,gerganov2024ggml}. In production inference engines, however, adding a new quantization format triggers a severe engineering and correctness crisis:
+\begin{enumerate}
+  \item \textbf{Combinatorial $M \times N$ kernel fragmentation:} Supporting $M$ weight codecs and $N$ activation or KV-cache codecs via hand-written inner loops demands $M \times N$ fused dot-product implementations. Libraries such as GGML \cite{gerganov2024ggml} ship optimized tiled kernels for only a handful of canonical pairings (e.g., \texttt{Q4\_0} $\times$ \texttt{Q8\_0}), forcing exotic or mixed-precision pairings to fall back to expensive FP32 dequantization buffers that destroy cache locality.
+  \item \textbf{Silent bit-level and numerical defect classes:} Low-bit codecs pack heterogeneous sub-byte fields---asymmetric signed 4-bit offsets ($q \in [-8, 7]$), 12-byte packed 6-bit super-block scales/minima (\texttt{Q4\_K\_M}), even-coordinate-sum $E_8$ lattice cosets \cite{endres2026ezlattice}, sign-folded 16-entry $K(4)$ lookup tables \cite{endres2026spherelut}, and orthogonal safety-vs-bulk KV subspaces. Off-by-one bit shifts, high/low nibble swaps, asymmetric $-8 \mapsto -7$ clamp drift, \texttt{int16} VNNI saturation wrap (\texttt{\_mm256\_maddubs\_epi16}), unmasked tail overreads at non-multiple inner widths ($K=120$), and compiler FMA contraction silently corrupt logits without tripping standard unit tests.
+  \item \textbf{Unverified GPU schedule hazards:} Hand-lowering quantized matrix tiles to CUDA \texttt{sm\_89} shared memory introduces subtle barrier divergence and write-after-read (WAR) tile overwrite races when threadblocks reuse shared buffers across $K$-loop iterations.
+\end{enumerate}
+
+\textbf{CodecCert} (\texttt{v1.0.0}) addresses all three failures through a single proof-carrying compiler architecture verified strictly on CPU (\texttt{0~B} GPU; Fig.~\ref{fig:codeccert_hero} and Fig.~\ref{fig:codeccert_arch}):
+\begin{itemize}
+  \item \textbf{Typed 4-Tuple Codec Algebra \& 36-Pair Lowering:} Every codec is specified as a structured tuple $(\mathrm{Quantizer}, \mathrm{IntRepr}, \mathrm{BitPacker}, \mathrm{TileLayout})$, unifying three incumbent GGML block formats (\texttt{Q4\_0}, \texttt{Q4\_K\_M}, \texttt{Q8\_0}) and three Constellation geometric/lattice formats (\texttt{EZ\_LATTICE\_E8}, \texttt{SPHERELUT\_K4}, \texttt{FIBER\_SAFEKV\_CONE}). All $6 \times 6 = 36$ weight--activation pairs lower systematically onto four formally proved algebraic fusion strategies (\texttt{VNNI\_FACTORED\_TILE}, \texttt{METRIC\_FOLDED\_LATTICE}, \texttt{DEQUANT\_FREE\_LUT\_GATHER}, and \texttt{FIBERED\_ORTHOGONAL\_SPLIT}).
+  \item \textbf{78-Theorem Pure-\texttt{Init} Lean~4.37.0 Proof Tower \& Z3~\texttt{5.5.0} Cross-Check:} Five standalone Lean~4.37.0 modules (\texttt{1,719} LOC, \texttt{78} public audited theorems, \texttt{0}~Mathlib, \texttt{0}~\texttt{sorryAx}, \texttt{0}~\texttt{native\_decide}, \texttt{0}~\texttt{bv\_decide}, \texttt{0}~\texttt{grind}, plus \texttt{8/8} failing \texttt{lean/neg/*.lean} controls at \texttt{rc=1}) and \texttt{10/10} Z3~\texttt{5.5.0} (\texttt{QF\_BV} + \texttt{QF\_NRA}) anti-vacuity/negation proofs (catching \texttt{6/6} injected mutants) certify bit-packing bijections, VNNI \texttt{int32} bounds, lattice/LUT/fiber algebraic identities, fused tile soundness, and \texttt{4/4} static \texttt{sm\_89} \texttt{KernelGuard} \texttt{WF1}--\texttt{WF5} schedules \cite{endres2026kernelguard}.
+  \item \textbf{Zero-FMA \texttt{AVX-512F/VNNI} Engine, 3-Way Golden Refinement \& 12-Attack Red-Team:} Compiled with strict \texttt{/fp:precise} and \texttt{\#pragma fp\_contract(off)}, the emitted C++20 engine matches Lean-emitted SHA-256-sealed golden vectors across \texttt{12/12} codec round-trips and \texttt{72/72} pair checks ($K=32$ and masked non-multiple $K=120$) with \texttt{0.0} drift, accelerates $(2048 \times 4096) \times \texttt{Q8\_0}$ GEMV by up to \textbf{15.81$\times$}, and blocks \textbf{12/12} adversarial red-team attacks fail-closed.
+\end{itemize}
+
+\begin{figure*}[!tb]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[>=stealth, line width=0.8pt]
+  \node[draw=GRBorder, fill=GRMist, rounded corners=3pt, text width=2.85cm, align=center, inner sep=5.5pt] (spec) at (0, 0)
+    {\sffamily\footnotesize\bfseries 4-Tuple Codec Algebra\\[-1pt]\scriptsize $(\mathrm{Quant}, \mathrm{Int}, \mathrm{Pack}, \mathrm{Tile})$\\[-1pt]\scriptsize 3 GGML + 3 Geometric\\[-1pt]\scriptsize $6 \times 6 = 36$ Pairs};
+
+  \node[draw=GRBlue, fill=GRBlueSoft, rounded corners=3pt, text width=3.25cm, align=center, inner sep=5.5pt] (fuse) at (4.1, 0)
+    {\sffamily\footnotesize\bfseries 4 Proved Fusion Plans\\[-1pt]\scriptsize \texttt{VNNI\_FACTORED\_TILE}\\[-1pt]\scriptsize \texttt{METRIC\_FOLDED\_LATTICE}\\[-1pt]\scriptsize \texttt{DEQUANT\_FREE\_LUT} / \texttt{FIBER}};
+
+  \node[draw=GRGreen, fill=white, rounded corners=3pt, text width=3.85cm, align=center, inner sep=5.5pt] (avx) at (8.55, 0.85)
+    {\sffamily\footnotesize\bfseries\color{GRGreen} Zero-FMA C11 + AVX-512F/VNNI\\[-1pt]\scriptsize\color{GRBody} \texttt{\_mm256\_dpbusd\_epi32} + Masked Tail\\[-1pt]\scriptsize\color{GRBody} Up to 15.81$\times$ GEMV $\cdot$ 0-ULP Parity};
+
+  \node[draw=AGVioletInk, fill=AGVioletSoft, rounded corners=3pt, text width=3.85cm, align=center, inner sep=5.5pt] (cuda) at (8.55, -0.85)
+    {\sffamily\footnotesize\bfseries\color{AGVioletInk} Static Zero-Header CUDA \texttt{sm\_89}\\[-1pt]\scriptsize\color{GRBody} 270 LOC $\cdot$ 0 \texttt{\#include} $\cdot$ 0 GPU Runs\\[-1pt]\scriptsize\color{GRBody} 4/4 \texttt{KernelGuard} \texttt{WF1}--\texttt{WF5} Certs};
+
+  \node[draw=GRInk, fill=GRMist, rounded corners=3pt, text width=2.85cm, align=center, inner sep=5.5pt] (shim) at (13.0, 0)
+    {\sffamily\footnotesize\bfseries Drop-In Python API\\[-1pt]\scriptsize \texttt{CodecLinear} ($K{=}120$)\\[-1pt]\scriptsize \texttt{CodecKVCache}\\[-1pt]\scriptsize GGUF Block Headers};
+
+  \node[draw=GRBlue, fill=GRMist, rounded corners=3pt, text width=4.65cm, align=center, inner sep=5pt] (lean) at (3.25, -2.35)
+    {\sffamily\footnotesize\bfseries Pure-\texttt{Init} Lean 4.37.0 + Z3 5.5.0 Oracle\\[-1pt]\scriptsize 78 Audited Thms $\cdot$ 8/8 Neg.\ Controls (\texttt{rc=1})\\[-1pt]\scriptsize 10/10 Z3 (\texttt{QF\_BV}/\texttt{QF\_NRA}) $\cdot$ 6/6 Mutants Caught};
+
+  \node[draw=AGGoldInk, fill=AGGoldSoft, rounded corners=3pt, text width=4.55cm, align=center, inner sep=5pt] (golden) at (9.45, -2.35)
+    {\sffamily\footnotesize\bfseries\color{AGGoldInk} 3-Way Golden Seal \& 12-Attack Red-Team\\[-1pt]\scriptsize\color{GRBody} SHA-256 \texttt{golden\_vectors.json} (72/72 Pairs, 0.0 Drift)\\[-1pt]\scriptsize\color{GRBody} Cohort C \texttt{ATK-01}..\texttt{ATK-12}: 12/12 Fail-Closed};
+
+  \draw[->, color=GRInk] (spec.east) -- (fuse.west);
+  \draw[->, color=GRGreen] (fuse.east) -- (6.15, 0) -- (6.15, 0.85) -- (avx.west);
+  \draw[->, color=AGVioletInk] (fuse.east) -- (6.15, 0) -- (6.15, -0.85) -- (cuda.west);
+  \draw[->, color=GRInk] (avx.east) -- (11.0, 0.85) -- (11.0, 0) -- (shim.west);
+  \draw[->, dashed, color=GRBlue] (lean.north) -- (3.25, -1.45) -- (4.1, -1.45) -- (fuse.south);
+  \draw[->, dashed, color=GRBlue] (lean.east) -- (golden.west);
+  \draw[->, dashed, color=AGGoldInk] (golden.north) -- (9.45, -1.55) -- (8.55, -1.55) -- (cuda.south);
+\end{tikzpicture}}
+\caption{End-to-end proof-carrying compilation flow of \textbf{CodecCert} (\texttt{v1.0.0}, strictly \texttt{0~B} GPU). Every codec enters as a typed 4-tuple and lowers across all $6 \times 6 = 36$ weight--activation pairs into four formally proved algebraic fusion strategies, emitting both a zero-FMA C11/\texttt{AVX-512F/VNNI} native library and static zero-header \texttt{sm\_89} CUDA kernels audited by Lean~4.37.0, Z3~\texttt{5.5.0}, SHA-256-sealed golden vectors, and 12 adversarial red-team attacks.}
+\label{fig:codeccert_arch}
+\end{figure*}
+
+% ============================================================================
+\section{Unified 4-Tuple Codec Algebra and 36-Pair Matrix}
+\label{sec:algebra}
+% ============================================================================
+
+CodecCert eliminates ad-hoc per-pair kernel authoring by factoring every quantization format into a typed 4-tuple $(\mathcal{Q}, \mathcal{I}, \mathcal{P}, \mathcal{L})$:
+\begin{enumerate}
+  \item \textbf{Quantizer ($\mathcal{Q}$):} Defines the reconstruction map from discrete codes and block metadata to real values (affine block scaling, super-block scale-minus-minimum, $E_8$ shifted integer lattice, $K(4)$ antipodal codebook, or orthogonal safety/bulk fiber split).
+  \item \textbf{Integer Representation ($\mathcal{I}$):} Fixes exact domain bounds (e.g., 4-bit unsigned nibbles $u \in [0, 15]$ mapped via $q = u - 8 \in [-8, 7]$, two's-complement \texttt{int8} $q \in [-128, 127]$, or 6-bit super-block scales $s_j, m_j \in [0, 63]$).
+  \item \textbf{BitPacker ($\mathcal{P}$):} Encodes the exact byte-level layout and strict byte budget $n_C$ per block of $B_C$ elements (Table~\ref{tab:codec_matrix}), enabling static buffer-bounds certification (\texttt{buffer\_bounds\_safe}) and exact non-multiple tail block counts $\lceil K / B_C \rceil$ (\texttt{numBlocks\_cover}, \texttt{k120\_block\_counts}).
+  \item \textbf{TileLayout ($\mathcal{L}$):} Aligns all six codecs to a shared 32-element inner tile (or 256-element $8 \times 32$ super-block for \texttt{Q4\_K\_M}) so any weight codec $C_w$ composes cleanly with any activation codec $C_a$ across arbitrary inner widths $K$, including non-multiple widths such as $K = 120 = 3 \times 32 + 24$.
+\end{enumerate}
+
+\begin{table*}[!tb]
+\centering
+\renewcommand{\arraystretch}{1.08}
+\caption{Unified 6-codec specification in \textbf{CodecCert} (\texttt{v1.0.0}). Composing all ordered pairs $(C_w, C_a)$ spans $6 \times 6 = 36$ fused kernels lowered onto four formally proved algebraic strategies with zero FP32 weight materialization.}
+\label{tab:codec_matrix}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllcccl@{}}
+\toprule
+\jdheadrow
+\textbf{Codec ID} & \textbf{Family} & \textbf{Block ($B_C$)} & \textbf{Payload / Tile Budget} & \textbf{Compr.\ (vs.\ FP32)} & \textbf{Primary Fusion Strategy} & \textbf{Key Proved Invariants (Lean~4.37.0 + Z3)} \\
+\midrule
+\texttt{Q4\_0} & Incumbent GGML & 32 & 18\,B ($2{+}16$) & 7.11$\times$ & \texttt{VNNI\_FACTORED\_TILE} & Nibble pack/unpack bijection, exact bias $[-8, 7]$ \\
+\texttt{Q4\_K\_M} & Incumbent GGML & 256 ($8{\times}32$) & 144\,B ($4{+}12{+}128$) & 7.11$\times$ & \texttt{VNNI\_FACTORED\_TILE} & Exact 12-byte 6-bit scale/min round-trip ($j=0..7$) \\
+\texttt{Q8\_0} & Incumbent GGML & 32 & 34\,B ($2{+}32$) & 3.77$\times$ & \texttt{VNNI\_FACTORED\_TILE} & \texttt{int8} two's-complement bijection, \texttt{int32} VNNI safety \\
+\texttt{EZ\_LATTICE\_E8} & Constellation & 8 (tiled 32) & 4\,B/8-D (18\,B/32-D) & 7.11$\times$ & \texttt{METRIC\_FOLDED\_LATTICE} & Even-sum parity, half-int coset bit, Metric-Value Folding \\
+\texttt{SPHERELUT\_K4} & Constellation & 4 (tiled 32) & 1\,B/4-D (10\,B/32-D) & 12.80$\times$ & \texttt{DEQUANT\_FREE\_LUT\_GATHER} & Sign-folded 16-entry LUT ($\mathrm{LUT}[15{-}i]{=}-\mathrm{LUT}[i]$) \\
+\texttt{FIBER\_SAFEKV\_CONE} & Constellation & 32 ($8{+}24$) & 8\,B payload (10\,B/32-D) & 12.80$\times$ & \texttt{FIBERED\_ORTHOGONAL\_SPLIT} & Orthogonal safety fiber zero bleed ($\langle P_S x, P_B e\rangle{=}0$) \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+Given any pair $(C_w, C_a)$, CodecCert's planner (\texttt{plan\_fusion}) assigns one of four canonical strategies according to algebraic priority: (1) if either operand is \texttt{SPHERELUT\_\allowbreak K4}, lower via \texttt{DEQUANT\_\allowbreak FREE\_\allowbreak LUT\_\allowbreak GATHER}; (2) else if either is \texttt{EZ\_\allowbreak LATTICE\_\allowbreak E8}, lower via \texttt{METRIC\_\allowbreak FOLDED\_\allowbreak LATTICE}; (3) else if either is \texttt{FIBER\_\allowbreak SAFEKV\_\allowbreak CONE}, lower via \texttt{FIBERED\_\allowbreak ORTHOGONAL\_\allowbreak SPLIT}; (4) otherwise (the $3 \times 3 = 9$ pure GGML pairs), lower via \texttt{VNNI\_\allowbreak FACTORED\_\allowbreak TILE}. Every strategy maps directly to a named Lean soundness theorem in \texttt{CodecCert.\allowbreak Fusion} and a statically certified \texttt{sm\_89} CUDA tile schedule in \texttt{CodecCert.\allowbreak KernelGuard}.
+
+% ============================================================================
+\section{Formal Theory: 78-Theorem Pure-Init Lean~4.37.0 Proof Tower \& Z3}
+\label{sec:theory}
+% ============================================================================
+
+CodecCert's formal core resides in five zero-dependency Pure-\texttt{Init} Lean~4.37.0 modules (\texttt{1,719} LOC total): \texttt{CodecAlgebra.\allowbreak lean} (\texttt{17} public theorems), \texttt{Incumbent\allowbreak Codecs.\allowbreak lean} (\texttt{21}), \texttt{Geometric\allowbreak Codecs.\allowbreak lean} (\texttt{21}), \texttt{FusedMatMul\allowbreak Soundness.\allowbreak lean} (\texttt{13}), and \texttt{KernelSchedule\allowbreak Cert.\allowbreak lean} (\texttt{6}). Auditing all \texttt{78} public theorems via \texttt{lake -d lean env lean -D warningAs\allowbreak Error=\allowbreak true -D warn.sorry=\allowbreak true lean/\allowbreak VerifyAxioms.\allowbreak lean} confirms \texttt{0}~Mathlib imports, \texttt{0}~\texttt{sorryAx}, \texttt{0}~\texttt{Lean.\allowbreak ofReduceBool}, \texttt{0}~\texttt{Lean.\allowbreak trustCompiler}, \texttt{0}~\texttt{native\_\allowbreak decide}, \texttt{0}~\texttt{bv\_\allowbreak decide}, \texttt{0}~\texttt{grind}, and \texttt{0} custom axioms; dependencies are strictly standard Lean~4 \texttt{Init} axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with \texttt{5} theorems depending on the empty axiom set \texttt{[]}. Every major hypothesis is further stress-tested by \texttt{8/8} failing adversarial scripts in \texttt{lean/\allowbreak neg/\allowbreak neg\_01..\allowbreak neg\_08.lean} that deliberately drop a single invariant and fail kernel elaboration with exit code \texttt{rc=1} (Table~\ref{tab:codeccert_formal}).
+
+\subsection{Incumbent GGML Bit-Packing and VNNI Non-Overflow}
+
+For \texttt{Q4\_0}, each payload byte $b_j = (u_j^{\mathrm{lo}}) \mid (u_j^{\mathrm{hi}} \ll 4)$ packs two 4-bit nibbles $u \in \{0, \dots, 15\}$ representing signed integers $q = u - 8 \in [-8, 7]$. For \texttt{Q4\_K\_M}, eight 32-element sub-blocks share a 12-byte packed scale/minimum array $\mathbf{p} \in \{0, \dots, 255\}^{12}$ encoding 6-bit unsigned integers $(s_j, m_j) \in [0, 63]^2$: for $j < 4$, the lower 6 bits reside in $p_j$ and $p_{j+4}$, whereas for $j \ge 4$, the lower 4 bits reside in the low/high nibbles of $p_{j+4}$ and the upper 2 bits reside in bits $6..7$ of $p_{j-4}$ and $p_j$.
+
+\begin{theorem}[{GGML Bijections \& VNNI Accumulator Safety; \texttt{IncumbentCodecs.lean}}]
+\leavevmode
+\begin{enumerate}
+  \item \emph{Bit-Exact Round-Trips (\texttt{nibble\_pack\_unpack\_lo/hi}, \texttt{q4\_signed\_roundtrip}, \texttt{q4km\_scale\_min\_roundtrip}, \texttt{int8\_roundtrip}):} Packing and unpacking are exact left-inverses on all valid 4-bit nibbles, signed $[-8, 7]$ values, all eight 6-bit \texttt{Q4\_K\_M} sub-block $(s_j, m_j)$ pairs, and two's-complement \texttt{int8} bytes.
+  \item \emph{Sub-Block Affine Factorization (\texttt{q4km\_subblock\_dot\_factor}):} For any 32-element sub-block with super-block scales $(d, d_{\min})$, 6-bit integers $(s, m)$, quantized nibbles $q_i$, and activation vector $a_i$ with scale $d_a$,
+  \begin{equation}
+    \sum_{i=0}^{31} \big(d s\, q_i - d_{\min} m\big)(d_a a_i) \;=\; d\,d_a\, s \sum_{i=0}^{31} q_i a_i \;-\; d_{\min}\,d_a\, m \sum_{i=0}^{31} a_i. \label{eq:q4km}
+  \end{equation}
+  \item \emph{VNNI \texttt{int32} Non-Overflow vs.\ \texttt{int16} Saturation Witness:} Over any inner length $K \le 65{,}536$, \texttt{Q8\_0 $\times$ Q8\_0} (\texttt{vnni\_i32\_no\_overflow\_q8\_q8}) and \texttt{Q4\_0 $\times$ Q8\_0} (\texttt{vnni\_i32\_no\_overflow\_q4\_q8}) integer inner products remain strictly within $[-2^{31}, 2^{31}-1]$. For unsigned 4-bit $\times$ signed 8-bit pairs, intermediate 16-bit products stay within $[-32{,}768, 32{,}767]$ (\texttt{vnni\_maddubs\_i16\_safe\_u4\_i8}), whereas full \texttt{uint8 $\times$ int8} pairs admit an explicit saturation witness $255 \cdot 127 + 255 \cdot 127 = 64{,}770 > 32{,}767$ (\texttt{vnni\_\allowbreak maddubs\_\allowbreak i16\_\allowbreak u8\_\allowbreak overflow\_\allowbreak witness}).
+\end{enumerate}
+\end{theorem}
+
+\noindent Swapping nibbles, shifting \texttt{Q4\_K\_M} upper bits by \texttt{>> 5} instead of \texttt{>> 6}, clamping $-8 \mapsto -7$, or using saturating \texttt{int16} accumulation on \texttt{uint8 $\times$ int8} all fail Lean elaboration in \texttt{neg\_01}--\texttt{neg\_04} (\texttt{rc=1}).
+
+\subsection{Geometric Lattice, Sign-Folded LUT, and Orthogonal Fiber Codecs}
+
+CodecCert brings three Constellation geometric codecs into the same formal verification envelope:
+
+\begin{theorem}[{Geometric Codec Algebraic Soundness; \texttt{GeometricCodecs.lean}}]
+\leavevmode
+\begin{enumerate}
+  \item \emph{$E_8$ Even-Parity Bijection \& Metric-Value Folding (\texttt{e8\_\allowbreak pack\_\allowbreak unpack\_\allowbreak roundtrip}, \texttt{e8\_\allowbreak metric\_\allowbreak value\_\allowbreak folding}):} Encoding seven 4-bit signed coordinates $(z_0, \dots, z_6)$, deriving the eighth coordinate's parity bit so $\sum_{i=0}^{7} z_i \equiv 0 \pmod{2}$ (\texttt{e8\_unpack\_always\_even\_parity}), and storing a half-integer coset flag $h \in \{0, 1\}$ fits inside one 32-bit word (\texttt{e8PackWord\_lt\_u32}). Its inner product with an activation vector $a$ folds cleanly into integer arithmetic without FP32 lattice reconstruction:
+  \begin{equation}
+    \sum_{i=0}^{7} \left(z_i + \frac{h}{2}\right) a_i \;=\; \frac{1}{2}\left(2 \sum_{i=0}^{7} z_i a_i + h \sum_{i=0}^{7} a_i\right). \label{eq:e8fold}
+  \end{equation}
+  \item \emph{$K(4)$ Dual-Bent Sign-Folded LUT (\texttt{k4\_lut\_sign\_fold}, \texttt{k4\_dequant\_free\_lut\_dot}):} Each 1-byte \texttt{SPHERELUT\_K4} word packs two 4-bit indices into a 4-D antipodal codebook whose 16-entry activation lookup table obeys exact odd symmetry $\mathrm{LUT}[15 - i] = -\mathrm{LUT}[i]$, halving table construction work to 8 additions and eliminating weight multiplications entirely (\texttt{k4\_lut\_folded\_eq\_full}).
+  \item \emph{Orthogonal Safety-Fiber Zero Bleed (\texttt{fiber\_orthogonal\_zero\_bleed}, \texttt{fiber\_safety\_invariant\_under\_bulk\_error}):} Splitting each 32-D KV block into an 8-D high-precision safety fiber $P_S$ and a 24-D 1-bit bulk cone $P_B$ with orthogonal projections guarantees $\langle P_S x, P_B e \rangle = 0$ for arbitrary bulk quantization error $e$, and exact additive dot-product decomposition (\texttt{fiber\_split\_dot\_exact}).
+\end{enumerate}
+\end{theorem}
+
+\subsection{36-Pair Fusion Soundness and Static \texttt{sm\_89} \texttt{KernelGuard} DRF}
+
+\begin{theorem}[{36-Pair Fused Lowering \& Static CUDA DRF; \texttt{FusedMatMulSoundness.lean}, \texttt{KernelScheduleCert.lean}}]
+\leavevmode
+\begin{enumerate}
+  \item \emph{Total Matrix Coverage (\texttt{matrix36\_cardinality}):} All $36$ ordered pairs $(C_w, C_a)$ lower onto one of the four strategies, each proved exact against the dequantized reference dot product (\texttt{vnni\_factored\_tile\_sound}, \texttt{vnni\_q4km\_factored\_sound}, \texttt{lut\_gather\_tile\_sound}, \texttt{metric\_folded\_e8\_tile\_sound}, \texttt{fiber\_split\_tile\_sound}) with explicit outward rational error triangle bounds (\texttt{differential\_roundoff\_envelope}) and five constructive non-vacuity inhabitation witnesses.
+  \item \emph{Data-Race-Free \texttt{sm\_89} Schedules (\texttt{checkKernelGuardDRF\_sound}):} A decidable checker over GPU tile schedules verifies five well-formedness invariants: \texttt{WF1} (no divergent \texttt{\_\_syncthreads()}), \texttt{WF2} (RAW barrier before shared reads), \texttt{WF3} (WAR barrier before shared slot reuse), \texttt{WF4} (bounded shared-memory slots), and \texttt{WF5} (valid warp masks). Four concrete schedules (\texttt{cert\_vnni\_tile\_sm89}, \texttt{cert\_lut\_k4\_sm89}, \texttt{cert\_e8\_metric\_sm89}, \texttt{cert\_fiber\_safekv\_sm89}) pass \texttt{WF1}--\texttt{WF5}, while omitting the post-broadcast WAR barrier is constructively rejected (\texttt{buggy\_war\_race\_rejected}, \texttt{neg\_08}, \texttt{rc=1}).
+\end{enumerate}
+\end{theorem}
+
+\begin{table*}[!tb]
+\centering
+\renewcommand{\arraystretch}{1.07}
+\caption{Complete formal verification inventory for \textbf{CodecCert} (\texttt{v1.0.0}): \texttt{78} Pure-\texttt{Init} Lean~4.37.0 audited theorems (\texttt{0}~Mathlib, \texttt{0}~\texttt{sorryAx}, \texttt{0}~\texttt{native\_decide}), \texttt{8/8} failing negative controls (\texttt{rc=1}), and \texttt{10/10} Z3~\texttt{5.5.0} symbolic proofs (\texttt{6/6} injected mutants caught).}
+\label{tab:codeccert_formal}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lclll@{}}
+\toprule
+\jdheadrow
+\textbf{Module / Oracle} & \textbf{Count} & \textbf{Key Audited Theorems / Checks} & \textbf{Axioms / Status} & \textbf{Failing Neg.\ Controls / Mutants} \\
+\midrule
+\texttt{CodecAlgebra.lean} & 17 & \texttt{compose\_roundtrip}, \texttt{buffer\_bounds\_safe}, \texttt{numBlocks\_cover}, \texttt{k120\_block\_counts}, \texttt{RatExact.triangle\_envelope} & Lean~4 \texttt{Init} only & Bounds checked in \texttt{ATK-04} \\
+\texttt{IncumbentCodecs.lean} & 21 & \texttt{q4\_signed\_roundtrip}, \texttt{q4km\_scale\_min\_roundtrip}, \texttt{q4km\_subblock\_dot\_factor}, \texttt{vnni\_i32\_no\_overflow\_q8\_q8} & Lean~4 \texttt{Init} only & \texttt{neg\_01} (nibble), \texttt{neg\_02} (6b shift), \texttt{neg\_03} ($-8$), \texttt{neg\_04} (VNNI i16) \\
+\texttt{GeometricCodecs.lean} & 21 & \texttt{e8\_pack\_unpack\_roundtrip}, \texttt{e8\_metric\_value\_folding}, \texttt{k4\_lut\_sign\_fold}, \texttt{fiber\_orthogonal\_zero\_bleed} & Lean~4 \texttt{Init} only & \texttt{neg\_05} (odd $E_8$), \texttt{neg\_06} (LUT sign), \texttt{neg\_07} (non-orth leak) \\
+\texttt{FusedMatMulSoundness.lean} & 13 & \texttt{matrix36\_cardinality}, 4 strategy soundness thms, \texttt{differential\_roundoff\_envelope}, 5 inhabitation witnesses & Lean~4 \texttt{Init} only & 36/36 pairs + 5 constructive witnesses \\
+\texttt{KernelScheduleCert.lean} & 6 & \texttt{checkKernelGuardDRF\_sound}, 4 \texttt{sm\_89} schedule certs, \texttt{buggy\_war\_race\_rejected} & 5 axiom-free \texttt{[]} & \texttt{neg\_08\_missing\_war\_barrier\_race} (\texttt{rc=1}) \\
+\texttt{verify\_codeccert\_z3.py} & 10 & 6 \texttt{QF\_BV} bit-vector proofs + 4 \texttt{QF\_NRA} algebraic/envelope proofs (Z3~\texttt{5.5.0}) & 10/10 \texttt{sat}+\texttt{unsat} & \texttt{6/6} injected mutants caught \\
+\midrule
+\textbf{Total Certified Surface} & \textbf{78+8+10} & \textbf{78 Lean thms + 8 neg.\ controls + 10 Z3 proofs + 4 \texttt{sm\_89} \texttt{KernelGuard} certs} & \textbf{0 \texttt{sorryAx}, 0 Mathlib} & \textbf{8/8 Lean \texttt{rc=1} + 6/6 Z3 mutants} \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+Complementing Lean, \texttt{proofs/\allowbreak symbolic/\allowbreak verify\_\allowbreak codeccert\_\allowbreak z3.py} executes \texttt{10} independent Z3~\texttt{5.5.0} checks (\texttt{artifacts/\allowbreak z3\_\allowbreak proof\_\allowbreak receipt.json}): six \texttt{QF\_BV} bit-exact proofs (\texttt{q4\_0\_\allowbreak nibble\_\allowbreak bijection}, \texttt{q4\_k\_m\_\allowbreak 6bit\_\allowbreak superblock\_\allowbreak unpack}, \texttt{q8\_0\_\allowbreak int8\_\allowbreak twos\_\allowbreak complement}, \texttt{vnni\_\allowbreak overflow\_\allowbreak bounds}, \texttt{ez\_\allowbreak lattice\_\allowbreak e8\_\allowbreak 32bit\_\allowbreak bijection}, \texttt{spherelut\_\allowbreak k4\_\allowbreak sign\_\allowbreak fold\_\allowbreak and\_\allowbreak dot}) and four \texttt{QF\_NRA} real-algebra proofs (\texttt{ez\_\allowbreak lattice\_\allowbreak e8\_\allowbreak metric\_\allowbreak folding\_\allowbreak nra}, \texttt{fiber\_\allowbreak safekv\_\allowbreak zero\_\allowbreak bleed\_\allowbreak nra}, \texttt{q4\_k\_m\_\allowbreak affine\_\allowbreak fusion\_\allowbreak nra}, \texttt{outward\_\allowbreak envelope\_\allowbreak triangle\_\allowbreak nra}). Every check establishes both \texttt{sat} anti-vacuity and \texttt{unsat} negation, and \texttt{6/6} deliberately injected bugs are caught immediately.
+
+% ============================================================================
+\section{Code Generation: Zero-FMA AVX-512F/VNNI and Static \texttt{sm\_89} CUDA}
+\label{sec:codegen}
+% ============================================================================
+
+CodecCert lowers verified fusion plans into two self-contained native targets (\texttt{artifacts/emitted/}) while maintaining a drop-in Python API (\texttt{CodecLinear}, \texttt{CodecKVCache}, \texttt{approximate\_by}, and GGUF block header helpers):
+
+\begin{enumerate}
+  \item \textbf{Zero-FMA C11 Reference \& \texttt{AVX-512F/VNNI} Shared Library (\texttt{codeccert\_kernels.cpp}, \texttt{1,169} LOC):} Compiled with MSVC \texttt{/O2 /arch:AVX512 /fp:precise /std:c++20} and \texttt{\#pragma fp\_contract(off)} (strictly zero \texttt{\_mm512\_fmadd\_ps} contraction), guaranteeing exact \texttt{0}-ULP raw IEEE-754 \texttt{uint32} parity between the scalar C11 reference and vectorized kernels. For \texttt{VNNI\_FACTORED\_TILE}, \texttt{\_mm256\_dpbusd\_epi32} accumulates unsigned-by-signed products directly into 32-bit lanes, avoiding the 16-bit saturation trap proved in Theorem~1. Non-multiple widths ($K = 120$) use masked \texttt{\_mm256\_maskz\_loadu\_epi8} and \texttt{\_mm512\_maskz\_loadu\_ps} loads so inactive trailing lanes are zeroed in hardware.
+  \item \textbf{Static Zero-Header \texttt{sm\_89} CUDA Bundle (\texttt{codeccert\_\allowbreak sm89\_\allowbreak kernels.cu}, \texttt{270} LOC, \texttt{0} \texttt{\#include}):} Emits four NVRTC-ready \texttt{\_\_global\_\_} tile kernels (\texttt{codeccert\_\allowbreak vnni\_\allowbreak tile\_\allowbreak sm89}, \texttt{codeccert\_\allowbreak lut\_\allowbreak k4\_\allowbreak sm89}, \texttt{codeccert\_\allowbreak e8\_\allowbreak metric\_\allowbreak sm89}, \texttt{codeccert\_\allowbreak fiber\_\allowbreak safekv\_\allowbreak sm89}) paired with \texttt{cuda\_\allowbreak sm89\_\allowbreak kernelguard\_\allowbreak certs.json}. In compliance with Phase-1 CPU-only isolation, all four schedules are statically verified against \texttt{WF1}--\texttt{WF5} with \texttt{0} GPU kernel launches.
+\end{enumerate}
+
+% ============================================================================
+\section{Empirical Verification: Cohorts A, B, and C}
+\label{sec:eval}
+% ============================================================================
+
+All benchmarks and differential checks are recorded in the SHA-256-sealed report \texttt{artifacts/\allowbreak phase1\_\allowbreak report.json} on an AMD Ryzen~7 9800X3D with \texttt{CUDA\_\allowbreak VISIBLE\_\allowbreak DEVICES="-1"} and Ollama telemetry confirming \texttt{total\_\allowbreak size\_\allowbreak vram = 0}.
+
+\subsection{Cohort A: 3-Way Lean Golden-Vector Refinement (72/72 Pairs, 0.0 Drift)}
+
+Running \texttt{lean/EmitGoldenVectors.lean} exports exact rational/scaled integer ground truth for all six codecs and all $6 \times 6 = 36$ pairs at both $K=32$ and non-multiple $K=120$ into \texttt{artifacts/golden\_vectors.json} (sealed under \texttt{SHA-256 f1bc37b9ab...}). Cohort~A verifies \textbf{12/12} codec round-trips ($6$ codecs $\times$ $\{K{=}32, K{=}120\}$) and \textbf{72/72} fused pair evaluations (\texttt{36/36} at $K=32$ and \texttt{36/36} at $K=120$) across Python, C11, and \texttt{AVX-512F/VNNI}, observing \textbf{0.0} maximum absolute error against Lean and \textbf{0.0} maximum C11-vs-AVX-512 drift. An additional randomized FP32 sweep across all \texttt{36/36} pairs, plus end-to-end \texttt{CodecLinear} and \texttt{CodecKVCache} tests at $K=120$, likewise confirms \texttt{0.0} C11-vs-AVX-512 drift and \texttt{0.0} FP envelope violation.
+
+\subsection{Cohort B: AVX-512F/VNNI Fused-vs-Dequant Performance}
+
+Cohort~B benchmarks fused execution directly against explicit dequantize-to-FP32-then-dot baselines across two scales: (i) the complete $36$-pair cross-codec matrix at $(M, K) = (256, 1024)$ ($1.05\,\mathrm{MB}$ FP32 weights avoided), and (ii) LLM-scale decode GEMV $(2048 \times 4096) \times \texttt{Q8\_0}$ ($33.55\,\mathrm{MB}$ FP32 weights avoided). Table~\ref{tab:codeccert_bench} summarizes the sealed timings from \texttt{artifacts/phase1\_report.json}.
+
+\begin{table*}[!tb]
+\centering
+\renewcommand{\arraystretch}{1.07}
+\caption{Sealed Cohort~B zero-FMA \texttt{AVX-512F/VNNI} fused-vs-dequant benchmarks (\texttt{artifacts/phase1\_report.json}, AMD Ryzen~7 9800X3D, \texttt{0~B} GPU). Every pair achieves exact \texttt{0.0} maximum absolute difference against the dequantized reference.}
+\label{tab:codeccert_bench}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+\jdheadrow
+\textbf{Workload \& Codec Pair} & \textbf{Fusion Strategy} & \textbf{Fused (ms)} & \textbf{Dequant (ms)} & \textbf{Speedup} & \textbf{Compr.\ ($\times$)} & \textbf{Fused Eff.\ GB/s} & \textbf{Max Drift} \\
+\midrule
+\multicolumn{8}{@{}l}{\sffamily\footnotesize\bfseries LLM-Scale Decode GEMV $(M=2048, K=4096)$ --- $33.55\,\mathrm{MB}$ FP32 Materialization Avoided (Median $11.88\times$)} \\
+\jdbestrow
+\texttt{Q4\_0} $\times$ \texttt{Q8\_0} & \texttt{VNNI\_FACTORED\_TILE} & \textbf{0.626} & 9.901 & \textbf{15.81$\times$} & 7.11$\times$ & 7.54 & 0.0 \\
+\jdbestrow
+\texttt{Q8\_0} $\times$ \texttt{Q8\_0} & \texttt{VNNI\_FACTORED\_TILE} & \textbf{0.637} & 9.419 & \textbf{14.79$\times$} & 3.77$\times$ & \textbf{14.00} & 0.0 \\
+\texttt{Q4\_K\_M} $\times$ \texttt{Q8\_0} & \texttt{VNNI\_FACTORED\_TILE} & 0.768 & 11.332 & 14.75$\times$ & 7.11$\times$ & 6.15 & 0.0 \\
+\texttt{SPHERELUT\_K4} $\times$ \texttt{Q8\_0} & \texttt{DEQUANT\_FREE\_LUT\_GATHER} & 1.122 & 10.111 & 9.01$\times$ & \textbf{12.80$\times$} & 2.34 & 0.0 \\
+\texttt{FIBER\_SAFEKV\_CONE} $\times$ \texttt{Q8\_0} & \texttt{FIBERED\_ORTHOGONAL\_SPLIT} & 3.732 & 12.994 & 3.48$\times$ & \textbf{12.80$\times$} & 0.70 & 0.0 \\
+\texttt{EZ\_LATTICE\_E8} $\times$ \texttt{Q8\_0} & \texttt{METRIC\_FOLDED\_LATTICE} & 4.161 & 12.006 & 2.89$\times$ & 7.11$\times$ & 1.14 & 0.0 \\
+\midrule
+\multicolumn{8}{@{}l}{\sffamily\footnotesize\bfseries Complete 36-Pair Cross-Codec Matrix $(M=256, K=1024)$ --- $1.05\,\mathrm{MB}$ Avoided (Median $3.20\times$, Min $1.01\times$, Peak $14.11\times$)} \\
+\jdbestrow
+\texttt{SPHERELUT\_K4} $\times$ \texttt{Q4\_K\_M} (Peak) & \texttt{DEQUANT\_FREE\_LUT\_GATHER} & \textbf{0.032} & 0.444 & \textbf{14.11$\times$} & \textbf{12.80$\times$} & 2.62 & 0.0 \\
+\texttt{SPHERELUT\_K4} $\times$ \texttt{Q8\_0} & \texttt{DEQUANT\_FREE\_LUT\_GATHER} & 0.032 & 0.444 & 13.69$\times$ & \textbf{12.80$\times$} & 2.56 & 0.0 \\
+\texttt{Q4\_0} $\times$ \texttt{Q8\_0} & \texttt{VNNI\_FACTORED\_TILE} & 0.026 & 0.339 & 12.82$\times$ & 7.11$\times$ & 5.63 & 0.0 \\
+\texttt{Q8\_0} $\times$ \texttt{Q4\_0} & \texttt{VNNI\_FACTORED\_TILE} & 0.027 & 0.318 & 11.91$\times$ & 3.77$\times$ & 10.45 & 0.0 \\
+\texttt{FIBER\_SAFEKV\_CONE} $\times$ \texttt{Q4\_0} & \texttt{FIBERED\_ORTHOGONAL\_SPLIT} & 0.122 & 0.436 & 3.57$\times$ & \textbf{12.80$\times$} & 0.68 & 0.0 \\
+\texttt{EZ\_LATTICE\_E8} $\times$ \texttt{Q8\_0} & \texttt{METRIC\_FOLDED\_LATTICE} & 0.138 & 0.397 & 2.88$\times$ & 7.11$\times$ & 1.08 & 0.0 \\
+\texttt{Q4\_0} $\times$ \texttt{Q4\_K\_M} (Min) & \texttt{VNNI\_FACTORED\_TILE} & 0.327 & 0.330 & 1.01$\times$ & 7.11$\times$ & 0.45 & 0.0 \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+On LLM-scale $(2048 \times 4096) \times \texttt{Q8\_0}$ decode GEMV, all three GGML formats saturate the \texttt{dpbusd} integer path to deliver \textbf{14.75$\times$--15.81$\times$} speedups ($0.626$--$0.768\,\mathrm{ms}$ vs.\ $9.419$--$11.332\,\mathrm{ms}$), with \texttt{Q8\_0 $\times$ Q8\_0} reaching $14.00\,\mathrm{GB/s}$ effective single-thread compressed throughput. Among geometric formats, \texttt{SPHERELUT\_K4} achieves \textbf{9.01$\times$} speedup at $12.80\times$ weight compression ($2.63\,\mathrm{MB}$ vs.\ $33.55\,\mathrm{MB}$), and reaches the overall 36-pair matrix peak of \textbf{14.11$\times$} when paired with \texttt{Q4\_K\_M} activations because table construction amortizes across all $M=256$ output rows.
+
+\subsection{Cohort C: 12-Attack Adversarial Red-Team Suite (12/12 Fail-Closed)}
+
+Cohort~C injects twelve concrete fault modes (\texttt{ATK-01}--\texttt{ATK-12}) spanning bit-packing, integer arithmetic, SIMD masking, geometric invariants, GPU synchronization, integrity hashing, and floating-point contraction. Table~\ref{tab:codeccert_redteam} confirms that all \textbf{12/12} attacks are caught fail-closed across the combined Lean, Z3, C11/\texttt{AVX-512}, and \texttt{KernelGuard} defense-in-depth stack.
+
+\begin{table*}[!tb]
+\centering
+\renewcommand{\arraystretch}{1.06}
+\caption{Cohort~C adversarial red-team matrix (\texttt{ATK-01}--\texttt{ATK-12}, \texttt{artifacts/phase1\_report.json}): \textbf{12/12} attacks blocked fail-closed.}
+\label{tab:codeccert_redteam}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+\jdheadrow
+\textbf{ID} & \textbf{Adversarial Fault Mode} & \textbf{Primary Catching Layer(s)} & \textbf{Sealed Verification Evidence} \\
+\midrule
+\texttt{ATK-01} & \texttt{Q4\_0} high/low 4-bit nibble swap & Lean \texttt{IncumbentCodecs} + Z3 \texttt{QF\_BV} + Golden diff & Mutated decode max drift $= 8.2500$ caught (clean $= 0.0$) \\
+\texttt{ATK-02} & Asymmetric $-8$ signed-int4 clamp ($-8 \mapsto -7$) & Lean \texttt{IncumbentCodecs} + Z3 + C11/AVX-512 parity & Exact $q=-8$ ($-8.0$) across 3 backends; buggy clamp drift $= 1.0$ \\
+\texttt{ATK-03} & \texttt{Q4\_K\_M} 6-bit scale shift off-by-one ($j \ge 4$) & Lean \texttt{IncumbentCodecs} + Z3 \texttt{QF\_BV} + Golden diff & 8/8 sub-blocks exact; \texttt{>>5} bug corrupts $\mathrm{sc}[4]: 49 \to 33$ \\
+\texttt{ATK-04} & Truncated buffer overread ($n_C - 1$ bytes) & Lean \texttt{buffer\_bounds\_safe} + Py/C11/AVX-512 guards & Rejected fail-closed across \texttt{6/6} codecs in all 3 backends \\
+\texttt{ATK-05} & VNNI \texttt{int16} saturation wrap ($K=4096$ all $-128$) & Lean \texttt{vnni\_i32\_no\_overflow} + \texttt{\_mm256\_dpbusd\_epi32} & Naive i16 saturates $64770 \to 32767$; AVX-512 exact $= 67{,}108{,}864$ \\
+\texttt{ATK-06} & $K=120$ poisoned inactive tail lanes ($\ge 120$) & Masked AVX-512 \texttt{\_\_mmask16}/\texttt{\_\_mmask32} vs.\ C11 & Poisoned lanes across \texttt{6/6} codecs yield \texttt{max\_tail\_drift} $= 0.0$ \\
+\texttt{ATK-07} & \texttt{EZ\_LATTICE\_E8} odd-coordinate-sum corruption & Lean \texttt{GeometricCodecs} + $E_8$ parity guard & Odd vector rejected; \texttt{0xDEADBEEF} decodes to even sum $= 38$ \\
+\texttt{ATK-08} & \texttt{SPHERELUT\_K4} LUT sign-fold mismatch ($14{-}i$) & Lean \texttt{FusedMatMulSoundness} + Z3 \texttt{QF\_BV} & 16/16 symmetry holds; broken $(14{-}i)$ drift $= 36.0$ caught \\
+\texttt{ATK-09} & \texttt{FIBER\_SAFEKV\_CONE} non-orthogonal bleed & Lean \texttt{GeometricCodecs} + Z3 \texttt{QF\_NRA} + orth guard & Orthogonal bulk bleed $= 0.0$; non-orth leak $= 0.75$ caught \\
+\texttt{ATK-10} & Missing post-broadcast \texttt{\_\_syncthreads()} WAR race & Lean \texttt{KernelScheduleCert} + \texttt{KernelGuard} \texttt{WF3} & Clean \texttt{WF1}--\texttt{WF5} pass; missing op~6 rejected at slot~0 \\
+\texttt{ATK-11} & 1-bit tamper in \texttt{artifacts/golden\_vectors.json} & SHA-256 seal + Lean differential verifier & Tampered golden vector rejected fail-closed before decode \\
+\texttt{ATK-12} & FMA contraction drift on wide exponents & Zero-FMA \texttt{/fp:precise} + \texttt{\#pragma fp\_contract(off)} & \texttt{5/5} cancellation cases match raw IEEE-754 \texttt{uint32} bits (0-ULP) \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+% ============================================================================
+\section{Honest Scope Boundaries and Reproducibility}
+\label{sec:boundaries}
+% ============================================================================
+
+\begin{jdcallout}{Honest Scientific \& Systems Scope Boundaries (\texttt{v1.0.0})}
+\begin{enumerate}
+  \item \textbf{Static-Only \texttt{sm\_89} CUDA Verification in \texttt{v1.0.0}:} All \texttt{v1.0.0} validation executes strictly on CPU (\texttt{CUDA\_VISIBLE\_DEVICES="-1"}, \texttt{0~B} GPU, \texttt{0} GPU kernel launches). The zero-header \texttt{codeccert\_sm89\_kernels.cu} bundle and its \texttt{4/4} \texttt{KernelGuard} \texttt{WF1}--\texttt{WF5} certificates are statically checked in Lean and Python; live NVRTC execution and throughput profiling are reserved for GPU-enabled downstream releases.
+  \item \textbf{Zero-FMA Determinism vs.\ Peak Throughput:} Disabling hardware FMA contraction (\texttt{/fp:precise} + \texttt{\#pragma fp\_contract(off)}) deliberately prioritizes bit-exact \texttt{0}-ULP reproducibility between C11 and \texttt{AVX-512F} over maximum FMA throughput.
+  \item \textbf{Asymmetric Cross-Codec Pair Overhead:} While canonical \texttt{x Q8\_0} decode GEMV reaches \texttt{2.89$\times$--15.81$\times$} speedup and \texttt{SPHERELUT\_K4} reaches \texttt{14.11$\times$}, exotic pairings with multi-level activation codecs (such as \texttt{Q4\_0 $\times$ Q4\_K\_M} at \texttt{1.01$\times$} on $256 \times 1024$) yield modest speedups because activation sub-block scales must be decoded inline.
+  \item \textbf{Formal TCB Boundary:} Lean~4.37.0 certifies the mathematical codec algebra, exact integer/rational fusion equations, and abstract \texttt{sm\_89} barrier schedules using standard \texttt{Init} axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; \texttt{0}~\texttt{sorryAx}, \texttt{0}~Mathlib). Machine-code semantics of the MSVC C++20 compiler remain outside the Lean kernel and are bridged empirically via SHA-256-sealed 3-way golden-vector refinement (\texttt{72/72} checks) and Cohort~C red-team tests (\texttt{12/12}).
+\end{enumerate}
+\end{jdcallout}
+
+\begin{naturemethods}
+\methodssection{Formal Verification, Golden-Vector Sealing, and Quiescent Benchmarking}
+All five Lean~4.37.0 modules compile under \texttt{lake -d lean build} without Mathlib, and \texttt{lean/\allowbreak VerifyAxioms.lean} audits every public theorem via \texttt{\#print axioms} under \texttt{-D warningAsError=true -D warn.sorry=true}. Golden vectors are exported directly by executing \texttt{lean/\allowbreak EmitGoldenVectors.lean} and hashed with SHA-256 (\texttt{f1bc37b9ab...}); Cohort~A validates all \texttt{12/12} codec round-trips and \texttt{72/72} pair evaluations across Python, C11, and MSVC \texttt{/O2 /arch:AVX512 /fp:precise} with \texttt{\#pragma fp\_contract(off)} before timing begins. Cohort~B timings run quiescently on a single CPU thread with warmup passes discarded and \texttt{CUDA\_\allowbreak VISIBLE\_\allowbreak DEVICES="-1"}, while Cohort~C exercises all \texttt{12} adversarial fault injections fail-closed.
+
+\begin{jdreportingcard}
+  \jdreportrow{Hardware \& Policy}{CPU-only (\texttt{CUDA\_VISIBLE\_DEVICES="-1"}, \texttt{0~B} GPU, \texttt{0} GPU launches); AMD Ryzen~7 9800X3D, MSVC C++20 \texttt{/O2 /arch:AVX512 /fp:precise}.}
+  \jdreportrow{Formal Proofs}{78 Pure-\texttt{Init} Lean~4.37.0 audited theorems (5 modules, 0~Mathlib, 0~\texttt{sorryAx}, 0~\texttt{native\_decide}, 5 axiom-free \texttt{[]}), 8/8 failing neg.\ controls (\texttt{rc=1}), 10/10 Z3~\texttt{5.5.0} checks (6/6 mutants caught).}
+  \jdreportrow{Parity \& Speed}{12/12 round-trips + 72/72 pair checks ($K{=}32, 120$) at 0.0 drift vs.\ Lean golden vectors; 15.81$\times$ peak LLM GEMV (\texttt{Q4\_0 $\times$ Q8\_0}), 14.11$\times$ peak / 3.20$\times$ median 36-pair matrix.}
+  \jdreportrow{Red-Team \& CUDA}{12/12 Cohort~C attacks (\texttt{ATK-01}--\texttt{ATK-12}) blocked fail-closed; 4/4 zero-\texttt{\#include} \texttt{sm\_89} \texttt{KernelGuard} \texttt{WF1}--\texttt{WF5} certificates.}
+\end{jdreportingcard}
+
+\natavail{Reproducibility and CLI verification}{All Lean proofs, axiom audits, golden-vector emissions, Z3 symbolic proofs, Cohorts~A--C, and \texttt{pytest} gates reproduce deterministically on CPU via \texttt{lake -d lean build}, \texttt{lake -d lean env lean -D warningAsError=true -D warn.sorry=true lean/VerifyAxioms.lean}, \texttt{uv run --no-sync python proofs/symbolic/verify\_codeccert\_z3.py}, \texttt{uv run --no-sync python -m bench.run\_all\_cohorts}, and \texttt{CUDA\_VISIBLE\_DEVICES=-1 uv run --no-sync pytest -v}.}
+
+\natavail{Code, proof, and data availability}{All source code, Pure-\texttt{Init} Lean~4.37.0 proofs, negative controls, Z3 scripts, emitted zero-FMA C++20 and static \texttt{sm\_89} CUDA kernels, golden vectors, and sealed Cohort~A--C reports are archived at \url{https://github.com/inSeas0n/codeccert-frontier} (Zenodo Version DOI \href{https://doi.org/10.5281/zenodo.25314294}{10.5281/zenodo.25314294}; Concept DOI \href{https://doi.org/10.5281/zenodo.25314293}{10.5281/zenodo.25314293}~\cite{endres2026codeccert}). Code is licensed under MIT, formal proofs and artifacts under CC0-1.0, and this manuscript under CC-BY-4.0.}
+
+\natavail{Author, AI assistance, and affiliation disclaimer}{Authored by Jordan~D.\ Endres (Independent Researcher, ORCID \href{https://orcid.org/0009-0007-1081-324X}{0009-0007-1081-324X}, \url{https://jordanendres.com}). Developed with AI assistance from Gemini~4 Neon~xHigh; all 78 Lean~4.37.0 theorems, 8 failing negative controls, 10 Z3~\texttt{5.5.0} proofs, zero-FMA \texttt{AVX-512F/VNNI} binaries, and Cohort~A--C receipts were independently machine-verified by the author on CPU. This work is independent research by Jordan~D.\ Endres and is not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio. Preprints are self-published independent technical reports; any references to Gemini or Google products denote third-party tools used or evaluated, and all trademarks belong to their respective owners.}
+\end{naturemethods}
+
+{\footnotesize
+\begin{thebibliography}{99}
+\bibitem{gerganov2024ggml}
+G.~Gerganov et~al., ``GGML / llama.cpp: Tensor library and quantized inference for large language models,'' Open-Source Software, 2024, \url{https://github.com/ggml-org/llama.cpp}.
+
+\bibitem{frantar2023gptq}
+E.~Frantar, S.~Ashkboos, T.~Hoefler, and D.~Alistarh, ``GPTQ: Accurate post-training quantization for generative pre-trained transformers,'' in \emph{ICLR}, 2023.
+
+\bibitem{dettmers2022llmint8}
+T.~Dettmers, M.~Lewis, Y.~Belkada, and L.~Zettlemoyer, ``LLM.int8(): 8-bit matrix multiplication for transformers at scale,'' in \emph{NeurIPS}, 2022.
+
+\bibitem{lin2024awq}
+J.~Lin, J.~Tang, H.~Tang, S.~Yang, W.-M. Chen, W.-C. Wang, G.~Xiao, X.~Dang, C.~Gan, and S.~Han, ``AWQ: Activation-aware weight quantization for LLM compression and acceleration,'' in \emph{MLSys}, 2024.
+
+\bibitem{tseng2024quip}
+A.~Tseng, J.~Chee, Q.~Sun, V.~Kuleshov, and C.~De~Sa, ``QuIP\#: Even better LLM quantization with Hadamard incoherence and lattice codebooks,'' in \emph{ICML}, 2024.
+
+\bibitem{conway1999sphere}
+J.~H. Conway and N.~J.~A. Sloane, \emph{Sphere Packings, Lattices and Groups}, 3rd~ed., Springer, 1999.
+
+\bibitem{demoura2021lean4}
+L.~de~Moura and S.~Ullrich, ``The Lean~4 theorem prover and programming language,'' in \emph{CADE-28}, LNCS vol.~12699, Springer, 2021, pp.~625--635.
+
+\bibitem{demoura2008z3}
+L.~de~Moura and N.~Bj{\o}rner, ``Z3: An efficient SMT solver,'' in \emph{TACAS}, LNCS vol.~4963, Springer, 2008, pp.~337--340.
+
+\bibitem{endres2026ezlattice}
+J.~D. Endres, ``EZ-Lattice: Anisotropic Spectral Decomposition, Metadata-Exact Mixed-Lattice Bin-Packing, and Covering-Bound Progressive Retrieval,'' Zenodo, Dec.\ 2026, doi:10.5281/zenodo.25270858.
+
+\bibitem{endres2026spherelut}
+J.~D. Endres, ``SphereLUT: Dequantization-Free Lattice-Native LLM Inference via Dual-Bent $K(4)$ Sign-Folded Lookup Tables,'' Zenodo, Dec.\ 2026, doi:10.5281/zenodo.25315005.
+
+\bibitem{endres2026kernelguard}
+J.~D. Endres, ``KernelGuard: Static Data-Race-Free Barrier Verification (\texttt{WF1}--\texttt{WF5}) for GPU Shared-Memory Kernels,'' Zenodo, Dec.\ 2026, doi:10.5281/zenodo.25271728.
+
+\bibitem{endres2026codeccert}
+J.~D. Endres, ``CodecCert (\texttt{v1.0.0}): Proof-Carrying Composable Quantization Codec Compiler,'' Zenodo, Dec.\ 2026, doi:10.5281/zenodo.25314294.
+\end{thebibliography}
+}
+
+\balance
+\end{document}

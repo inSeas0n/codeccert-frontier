@@ -12,3 +12,7 @@
 *.hpp text eol=lf
 *.cu text eol=lf
 *.sh text eol=lf
+*.tex text eol=lf
+*.sty text eol=lf
+*.svg text eol=lf
+*.pdf binary

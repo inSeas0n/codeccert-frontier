@@ -10,6 +10,8 @@
 > **[@inSeas0n Research Constellation](https://github.com/inSeas0n)** · [Pillar II · Silicon & ML](https://jordanendres.com/systems) · `Neural & Tensor Compilers` · Related: [`SphereLUT`](https://github.com/inSeas0n/SphereLUT) · [`ez-lattice`](https://github.com/inSeas0n/ez-lattice) · [`grassmann-lora`](https://github.com/inSeas0n/grassmann-lora) · [`einsumcert-frontier`](https://github.com/inSeas0n/einsumcert-frontier) · [Agent Index](llms.txt) · [Full Catalog](https://github.com/inSeas0n/inSeas0n/blob/main/docs/CATALOG.md)
 <!-- fleet:constellation:end -->
 
+> **Preprint (7 pp, CC-BY-4.0):** [Monograph & BibTeX](https://jordanendres.com/papers/codeccert-frontier) · [Preprint PDF](https://jordanendres.com/papers/codeccert-frontier.pdf) · TeX in [`paper/`](paper/main.tex)
+
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25314294.svg)](https://doi.org/10.5281/zenodo.25314294)
 
 # CodecCert (`v1.0.0`)
