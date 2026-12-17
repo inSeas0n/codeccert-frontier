@@ -58,6 +58,7 @@ jobs:
         run: |
           set -euo pipefail
           lake -d lean build
+          lake -d lean env lean -D warningAsError=true -D warn.sorry=true lean/Challenge.lean
           lake -d lean env lean -D warningAsError=true -D warn.sorry=true lean/VerifyAxioms.lean
           lake -d lean env lean -D warningAsError=true -D warn.sorry=true --run lean/EmitGoldenVectors.lean
 

@@ -6,6 +6,8 @@ defaultTargets = [
   "GeometricCodecs",
   "FusedMatMulSoundness",
   "KernelScheduleCert",
+  "CodecCert",
+  "Challenge",
   "VerifyAxioms",
 ]
 
@@ -29,6 +31,12 @@ name = "FusedMatMulSoundness"
 
 [[lean_lib]]
 name = "KernelScheduleCert"
+
+[[lean_lib]]
+name = "CodecCert"
+
+[[lean_lib]]
+name = "Challenge"
 
 [[lean_lib]]
 name = "VerifyAxioms"

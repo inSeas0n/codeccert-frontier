@@ -1,0 +1,351 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "CodecCert: Proof-Carrying Composable Quantization Codec Compiler"
+  description: >-
+    Pure Init-only Lean 4 (v4.37.0, 0 Mathlib) formalization proving all five core theorem
+    families (T1-T5, 28 audited headline theorems in lean/Challenge.lean, 78 public theorems
+    across 5 core modules): composable 4-tuple quantization codec algebra, buffer-bounds safety,
+    non-multiple inner width K=120 coverage and outward rational envelopes (T1), incumbent GGML
+    scalar block formats (Q4_0, Q4_K_M 12-byte 6-bit super-block scale/min round-trip, Q8_0)
+    and VNNI int32 non-overflow vs int16 saturation witness (T2), Constellation geometric/lattice
+    formats (EZ_LATTICE_E8 even-parity bijection and Metric-Value Folding, SPHERELUT_K4 dual-bent
+    sign-folded 16-entry LUT, FIBER_SAFEKV_CONE orthogonal safety-subspace zero bulk bleed) (T3),
+    36-pair weight-activation algebraic fusion soundness across all 4 lowering strategies plus
+    differential outward roundoff envelope (T4), and static CUDA sm_89 KernelGuard WF1-WF5
+    data-race-free schedule certification with constructive WAR-race rejection (T5). Restated and
+    axiom-pinned in lean/Challenge.lean (28 audited theorems, strictly <= {propext,
+    Classical.choice, Quot.sound} with 4 zero-axiom, 2 propext-only, 5 [propext, Classical.choice],
+    and 17 [propext, Classical.choice, Quot.sound]; 0 sorryAx, 0 native_decide, 0 bv_decide,
+    0 grind), independently replayed end-to-end across 5 kernels (Lean 4.37.0,
+    leanchecker-paranoid, nanoda_bin, con-leche, con-ron) and paired with 8 failing negative
+    controls (lean/neg/) and 10/10 Z3 5.5.0 QF_BV + QF_NRA symbolic proofs.
+  authors:
+    - "Jordan D. Endres"
+  responsible_maintainers:
+    - "Jordan D. Endres"
+  license: "MIT AND CC0-1.0"
+
+classification:
+  arxiv:
+    - "cs.PL"
+    - "cs.LO"
+    - "cs.LG"
+    - "cs.AR"
+  msc2020:
+    - "68V15"
+    - "68N20"
+    - "68T07"
+    - "52C17"
+    - "94B05"
+
+sources:
+  - title: "CodecCert: Proof-Carrying Composable Quantization Codec Compiler"
+    authors:
+      - "Jordan D. Endres"
+    id: "https://doi.org/10.5281/zenodo.25314294"
+    type: "article"
+    location: "Section 3 (Theorems 1-3 and Table 2 Complete Formal Verification Inventory)"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "participated"
+    note: "Concept DOI: https://doi.org/10.5281/zenodo.25314293; manuscript source at paper/main.tex."
+
+related_formalizations:
+  - id: "https://github.com/pmhayden/passive-quantum-memory"
+    relationship: "other"
+    note: >-
+      Structural alignment with Patrick Hayden's Palomar minimal-import Challenge.lean,
+      formalization.yaml (v0.4), and comparator.json verification convention (arXiv:2611.21749);
+      mathematically independent quantization codec compiler formalization using Pure-Init
+      Lean 4.37.0 with zero Mathlib.
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini 4 Neon xHigh"
+      framework: "Antigravity"
+      tool_setup: "Pure-Init Lean 4.37.0 Lake build, #guard_msgs exact axiom pinning, 8/8 negative controls, 10/10 Z3 QF_BV+QF_NRA checks, and agy-verify 5-kernel replay"
+      cost:
+        hardware: "CPU-only Lean 4.37.0 verification (0 B GPU)"
+  notes: >-
+    Research direction, proof architecture, and verification gates were directed and reviewed by
+    Jordan D. Endres with AI assistance from Gemini 4 Neon xHigh; all Lean 4.37.0 theorems,
+    negative controls, Z3 symbolic proofs, golden-vector parity checks, and independent external
+    kernel replays (leanchecker-paranoid, nanoda_bin, con-leche, con-ron) were independently
+    machine-checked. Independent research by Jordan D. Endres; not affiliated with, endorsed by,
+    sponsored by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or
+    Springer Nature / Nature Portfolio.
+
+status:
+  scope: >-
+    Covers 9 positive Pure-Init Lean 4.37.0 files (5 core T1-T5 proof modules: CodecAlgebra.lean,
+    IncumbentCodecs.lean, GeometricCodecs.lean, FusedMatMulSoundness.lean, KernelScheduleCert.lean
+    totaling 78 audited public theorems, plus CodecCert.lean umbrella, EmitGoldenVectors.lean,
+    Challenge.lean, and VerifyAxioms.lean; 0 sorry, 0 Mathlib) and 8 failing negative controls
+    (lean/neg/). The minimal-import Challenge.lean audits 28 headline T1-T5 theorems (4 zero-axiom,
+    2 propext-only, 5 [propext, Classical.choice], 17 [propext, Classical.choice, Quot.sound];
+    0 sorryAx, 0 native_decide, 0 bv_decide, 0 grind).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+  challenge_file: "lean/Challenge.lean"
+  verification_command: "lake -d lean build && agy-verify publish-audit --repo codeccert-frontier --paranoid --palomar-ready --pretty"
+  main_results:
+    - declaration: "CodecCert.compose_roundtrip"
+      file: "lean/CodecAlgebra.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "CodecCert.buffer_bounds_safe"
+      file: "lean/CodecAlgebra.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "CodecCert.numBlocks_cover"
+      file: "lean/CodecAlgebra.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "CodecCert.k120_block_counts"
+      file: "lean/CodecAlgebra.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "CodecCert.Incumbent.nibble_pack_unpack_lo"
+      file: "lean/IncumbentCodecs.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "CodecCert.Incumbent.q4_signed_roundtrip"
+      file: "lean/IncumbentCodecs.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "CodecCert.Incumbent.q4km_scale_min_roundtrip"
+      file: "lean/IncumbentCodecs.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "CodecCert.Incumbent.int8_roundtrip"
+      file: "lean/IncumbentCodecs.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "CodecCert.Incumbent.vnni_i32_no_overflow_q8_q8"
+      file: "lean/IncumbentCodecs.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "CodecCert.Incumbent.vnni_maddubs_i16_u8_overflow_witness"
+      file: "lean/IncumbentCodecs.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "CodecCert.Geometric.e8_unpack_always_even_parity"
+      file: "lean/GeometricCodecs.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "CodecCert.Geometric.e8_pack_unpack_roundtrip"
+      file: "lean/GeometricCodecs.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "CodecCert.Geometric.e8_metric_value_folding"
+      file: "lean/GeometricCodecs.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "CodecCert.Geometric.k4_lut_sign_fold"
+      file: "lean/GeometricCodecs.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "CodecCert.Geometric.fiber_orthogonal_zero_bleed"
+      file: "lean/GeometricCodecs.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "CodecCert.Fusion.matrix36_cardinality"
+      file: "lean/FusedMatMulSoundness.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "CodecCert.Fusion.vnni_factored_tile_sound"
+      file: "lean/FusedMatMulSoundness.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "CodecCert.Fusion.vnni_q4km_factored_sound"
+      file: "lean/FusedMatMulSoundness.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "CodecCert.Fusion.lut_gather_tile_sound"
+      file: "lean/FusedMatMulSoundness.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "CodecCert.Fusion.metric_folded_e8_tile_sound"
+      file: "lean/FusedMatMulSoundness.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "CodecCert.Fusion.fiber_split_tile_sound"
+      file: "lean/FusedMatMulSoundness.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "CodecCert.Fusion.differential_roundoff_envelope"
+      file: "lean/FusedMatMulSoundness.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "CodecCert.KernelGuard.checkKernelGuardDRF_sound"
+      file: "lean/KernelScheduleCert.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+      comparator_config: "comparator.json"
+    - declaration: "CodecCert.KernelGuard.cert_vnni_tile_sm89"
+      file: "lean/KernelScheduleCert.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+      comparator_config: "comparator.json"
+    - declaration: "CodecCert.KernelGuard.cert_lut_k4_sm89"
+      file: "lean/KernelScheduleCert.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+      comparator_config: "comparator.json"
+    - declaration: "CodecCert.KernelGuard.cert_e8_metric_sm89"
+      file: "lean/KernelScheduleCert.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+      comparator_config: "comparator.json"
+    - declaration: "CodecCert.KernelGuard.cert_fiber_safekv_sm89"
+      file: "lean/KernelScheduleCert.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+      comparator_config: "comparator.json"
+    - declaration: "CodecCert.KernelGuard.buggy_war_race_rejected"
+      file: "lean/KernelScheduleCert.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+
+fidelity:
+  divergences: >-
+    All 28 audited T1-T5 theorems in lean/Challenge.lean are 100% Pure-Init Lean 4.37.0
+    (0 Mathlib, 0 sorryAx, 0 native_decide, 0 bv_decide, 0 grind), with 4 zero-axiom theorems,
+    2 propext-only theorems, 5 [propext, Classical.choice] theorems, and 17 theorems depending on
+    {propext, Classical.choice, Quot.sound} via standard Init tactics (omega, simp, by_cases) in
+    the untouched published v1.0.0 proof modules. Independent bit-vector and real-algebra
+    anti-vacuity/negation proofs (10/10, catching 6/6 injected mutants) are verified separately by
+    Z3 5.5.0 (proofs/symbolic/verify_codeccert_z3.py), while machine-code semantics of emitted
+    zero-FMA C11/AVX-512F/VNNI kernels, 72/72 golden-vector differential checks, Cohort B
+    benchmarks, Cohort C 12/12 red-team tests, and static zero-header sm_89 CUDA bundles are
+    separately SHA-256 pinned and not claimed as Lean theorems.
+
+review:
+  status: "author-verified"
+  notes: >-
+    Verified end-to-end via Pure-Init Lean 4.37.0 Lake build (33 jobs, 0 sorry), strict
+    Challenge.lean #guard_msgs exact axiom pinning (28/28 theorems <= {propext, Classical.choice,
+    Quot.sound}, 0 sorryAx, 0 native_decide), isolated temp-file T2-HN1 axiom-pollution rejection
+    test, 8/8 failing negative controls (lean/neg/), 10/10 Z3 QF_BV+QF_NRA checks, full CPU-only
+    pytest suite (0 B GPU), and agy-verify publish-audit --paranoid --palomar-ready --check-ux
+    passing all 5 kernels (lean-kernel-challenge, leanchecker-paranoid, nanoda_bin, con-leche,
+    con-ron).
+
+alignment:
+  namespace: "CodecCert"
+  statements:
+    - source: "Paper Theorem T1 (Composable 4-Tuple Codec Algebra, Buffer Bounds & K=120 Tail Coverage)"
+      lean: "CodecCert.{compose_roundtrip,buffer_bounds_safe,numBlocks_cover,k120_block_counts}"
+      file: "lean/CodecAlgebra.lean"
+      status: "Proved"
+    - source: "Paper Theorem T2 (Incumbent GGML Q4_0/Q4_K_M/Q8_0 Bijections & VNNI Overflow Bounds)"
+      lean: "CodecCert.Incumbent.{nibble_pack_unpack_lo,q4_signed_roundtrip,q4km_scale_min_roundtrip,int8_roundtrip,vnni_i32_no_overflow_q8_q8,vnni_maddubs_i16_u8_overflow_witness}"
+      file: "lean/IncumbentCodecs.lean"
+      status: "Proved"
+    - source: "Paper Theorem T3 (Constellation Geometric/Lattice Codecs: E8, K(4) Sign-Fold LUT & Fiber Zero-Bleed)"
+      lean: "CodecCert.Geometric.{e8_unpack_always_even_parity,e8_pack_unpack_roundtrip,e8_metric_value_folding,k4_lut_sign_fold,fiber_orthogonal_zero_bleed}"
+      file: "lean/GeometricCodecs.lean"
+      status: "Proved"
+    - source: "Paper Theorem T4 (36-Pair Algebraic Fusion Lowering & Outward Rational Roundoff Envelope)"
+      lean: "CodecCert.Fusion.{matrix36_cardinality,vnni_factored_tile_sound,vnni_q4km_factored_sound,lut_gather_tile_sound,metric_folded_e8_tile_sound,fiber_split_tile_sound,differential_roundoff_envelope}"
+      file: "lean/FusedMatMulSoundness.lean"
+      status: "Proved"
+    - source: "Paper Theorem T5 (Static CUDA sm_89 KernelGuard WF1-WF5 DRF Schedules & WAR-Race Rejection)"
+      lean: "CodecCert.KernelGuard.{checkKernelGuardDRF_sound,cert_vnni_tile_sm89,cert_lut_k4_sm89,cert_e8_metric_sm89,cert_fiber_safekv_sm89,buggy_war_race_rejected}"
+      file: "lean/KernelScheduleCert.lean"
+      status: "Proved"

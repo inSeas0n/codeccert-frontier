@@ -1,0 +1,73 @@
+{
+  "schema_version": "palomar-comparator-v1",
+  "challenge_module": "Challenge",
+  "solution_module": "CodecCert",
+  "theorem_names": [
+    "CodecCert.compose_roundtrip",
+    "CodecCert.buffer_bounds_safe",
+    "CodecCert.numBlocks_cover",
+    "CodecCert.k120_block_counts",
+    "CodecCert.Incumbent.nibble_pack_unpack_lo",
+    "CodecCert.Incumbent.q4_signed_roundtrip",
+    "CodecCert.Incumbent.q4km_scale_min_roundtrip",
+    "CodecCert.Incumbent.int8_roundtrip",
+    "CodecCert.Incumbent.vnni_i32_no_overflow_q8_q8",
+    "CodecCert.Incumbent.vnni_maddubs_i16_u8_overflow_witness",
+    "CodecCert.Geometric.e8_unpack_always_even_parity",
+    "CodecCert.Geometric.e8_pack_unpack_roundtrip",
+    "CodecCert.Geometric.e8_metric_value_folding",
+    "CodecCert.Geometric.k4_lut_sign_fold",
+    "CodecCert.Geometric.fiber_orthogonal_zero_bleed",
+    "CodecCert.Fusion.matrix36_cardinality",
+    "CodecCert.Fusion.vnni_factored_tile_sound",
+    "CodecCert.Fusion.vnni_q4km_factored_sound",
+    "CodecCert.Fusion.lut_gather_tile_sound",
+    "CodecCert.Fusion.metric_folded_e8_tile_sound",
+    "CodecCert.Fusion.fiber_split_tile_sound",
+    "CodecCert.Fusion.differential_roundoff_envelope",
+    "CodecCert.KernelGuard.checkKernelGuardDRF_sound",
+    "CodecCert.KernelGuard.cert_vnni_tile_sm89",
+    "CodecCert.KernelGuard.cert_lut_k4_sm89",
+    "CodecCert.KernelGuard.cert_e8_metric_sm89",
+    "CodecCert.KernelGuard.cert_fiber_safekv_sm89",
+    "CodecCert.KernelGuard.buggy_war_race_rejected"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true,
+  "lake_dir": "lean",
+  "lean_toolchain": "leanprover/lean4:v4.37.0",
+  "challenge_file": "lean/Challenge.lean",
+  "comparator_hash": "18f1e0084fc9e8fb0bd95fb86821c07630950372e6c69e2d7c3ec90b714438f6",
+  "file_sha256": {
+    "lean/Challenge.lean": "0da0167d7decd0a73fad2752dfb5da98f831ec6b5abe52d5f433ca5385b18c94",
+    "lean/CodecCert.lean": "269ec3bb278d81d4d5785e54e41c42851ace7c61a379bc801d359fdaa4673eb7",
+    "lean/CodecAlgebra.lean": "2899ecee52f9f15d3fc75f31d765ce6f3cde01ee0ce39bef2a959f0cc2dcbae8",
+    "lean/IncumbentCodecs.lean": "5a5dbe156e95073175585ba778d5695b495b091e996824a31a2d25d3fa251e36",
+    "lean/GeometricCodecs.lean": "5feb6f5169ec206ab4d1bd701d5908f0e367f4d7734fc30157fabf637c760d84",
+    "lean/FusedMatMulSoundness.lean": "e84d6288fe2651a009893e33e55b3aba47c441ac46ec49e0fdb8e037c905dfc4",
+    "lean/KernelScheduleCert.lean": "668183e84137f8edae335759ccb7d57132c51d73741da21589ddd2e337ece551",
+    "lean/lean-toolchain": "32041a819f6cae66777e74d0192fe085aca70cf6933c88130ce8a5a15166341e",
+    "lean/lakefile.toml": "63f7f3e7e9f5d0e07c2f6027660bd895dddd3ca024787fc21f10f6c194ae7dbf",
+    "lean/lake-manifest.json": "a33a1a732782368b82c41186c5acd47cb5c67f2f95874a98d4b00e88d1980e33"
+  },
+  "paranoid_kernel_receipt": {
+    "lean_check_level": "KERNEL_PARANOID",
+    "kernels_passed": [
+      "con-leche",
+      "con-ron",
+      "lean-kernel-challenge",
+      "leanchecker-paranoid",
+      "nanoda_bin"
+    ],
+    "kernels_skipped": [
+      "lean4lean:incompatible_olean_header_v4.37.0"
+    ],
+    "paranoid_theorems_checked": 28,
+    "note": "100% Pure-Init Lean 4.37.0 (0 Mathlib, 0 sorryAx, 0 native_decide, 0 bv_decide, 0 grind; 4 zero-axiom, 2 propext-only, 5 [propext, Classical.choice], 17 <= {propext, Classical.choice, Quot.sound}); full NDJSON export of all 28 Challenge.lean theorems replays cleanly across leanchecker-paranoid, nanoda_bin, con-leche, and con-ron.",
+    "verify_command": "agy-verify publish-audit --repo codeccert-frontier --paranoid --palomar-ready --pretty"
+  }
+}
