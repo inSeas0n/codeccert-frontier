@@ -37,5 +37,6 @@
     "VNNI",
     "CUDA",
     "lattice quantization"
-  ]
+  ],
+  "identifier": "https://doi.org/10.5281/zenodo.25314294"
 }
